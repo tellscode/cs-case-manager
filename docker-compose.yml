@@ -19,7 +19,7 @@ services:
       - t3lls_web-api-postgres_net
       - postgres-adminer_net
     volumes:
-      - ./data:/var/lib/postgresql/data
+      - ./postgres/data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: manual
       POSTGRES_PASSWORD: manual13tell
@@ -33,10 +33,12 @@ services:
     networks:
       - postgres-adminer_net
 
-  # jsapi:
-  #   image:
-  #   restart: always
-  #   ports:
-  #     - 8080:8080
-  #   networks:
-  #     - t3lls_web-api-postgres_net
+  jsapi:
+    build:
+      context: ./jsapi
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - 8080:8080
+    networks:
+      - t3lls_web-api-postgres_net
