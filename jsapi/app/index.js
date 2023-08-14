@@ -1,22 +1,24 @@
 import express from "express"
-import { json } from "express/lib/response"
 import cors from "cors"
 import jwt from "jsonwebtoken"
+import pg from "pg"
 
 // change import to require
 
-const app = require("express")()
+const app = express()
 const PORT = 8080
-
-const delayInMilliseconds = 180 * 1000;
-setTimeout(() => {
-  console.log('Application finished after waiting 1.5 minutes.');
-}, delayInMilliseconds);
 
 app.use(express.json())
 app.use(cors())
 
-const password = "wgJBIxmE5sFlvUcOs8MT"
+const tokenpasswd = "wgJBIxmE5sFlvUcOs8MT"
+const pgValues = {
+    "host": "cs_case_manager-postgres-1",
+    "port": "5432",
+    "db": "csgo"
+}
+
+var controlSets = {}
 var count = 0
 
 app.listen(
@@ -24,9 +26,117 @@ app.listen(
     () => console.log(`Live on https://t3l.ls/API/csgo Port: ${PORT}`)
 )
 
-app.get('/API/csgo/test', (req, res) => {
+class Control {
+    constructor(_name, _table, _control) {
+        this.name = _name
+        this.table = _table
+        this.control = _control
+        this.sqlHead = `INSERT INTO "${_table}" ("${_control.map(dict => dict["name"]).join('", "')}") VALUES (`
+        this.sqlLine = this.createSqlLine()
+        this.sqlTail = ");"
+    }
+
+    createSqlLine() {
+        let tmp = []
+        for (const c of this.control) {
+            if (c["subquery"] === null) {
+                tmp.push(`'~${c["order"]}~'`)
+            } else {
+                tmp.push(`(SELECT "${c["subquery"]["select"]}" FROM "${c["subquery"]["from"]}" WHERE "${c["subquery"]["where"]}" = '~${c["order"]}~')`)
+            }
+        }
+        return tmp.join(", ")
+    }
+
+    fillSqlLine(_data) {
+        let tmp = this.sqlLine
+        for (const c of this.control) {
+            tmp = tmp.replace(`~${c["order"]}~`, _data[c["order"]-1])
+        }
+        return tmp
+    }
+}
+
+app.post('/API/csgo/createControl', verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            controlSets[req.body["name"]] = new Control(req.body["name"], req.body["table"], req.body["control"]);
+            res.json({
+                message: "Control created!",
+                sqlHead: controlSets[req.body["name"]].sqlHead,
+                sqlLine: controlSets[req.body["name"]].sqlLine,
+                sqlTail: controlSets[req.body["name"]].sqlTail
+            });
+        }
+    });
+});
+
+app.post('/API/csgo/sendData', verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            let tmp = []
+            for (const d of req.body["data"]) {
+                tmp.push(controlSets[req.body["name"]].fillSqlLine(d))
+            }
+            tmp = tmp.join("), (")
+            let tmp2 = executeSQL(req.headers.username, req.headers.password, controlSets[req.body["name"]].sqlHead + tmp + controlSets[req.body["name"]].sqlTail)
+                .then(tmp2 => {
+                    res.json({
+                        "error": tmp2[0],
+                        "answer": tmp2[1]
+                });
+            })
+        }
+    });
+});
+
+// #region Database
+
+async function executeSQL(username, password, command) {
+    let tmp = [true, "Error"]
+    try {
+        const pool = new pg.Pool({
+            user: username,
+            host: pgValues["host"],
+            port: pgValues["port"],
+            database: pgValues["db"],
+            password: password
+        });
+
+        tmp = [false, await pool.query(command)];
+    } catch (error) {
+        tmp = [true, error];
+    }
+    return tmp;
+}
+
+app.post('/API/csgo/query', verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            let tmp = executeSQL(req.headers.username, req.headers.password, req.body.command)
+                .then(tmp => {
+                    res.json({
+                        "error": tmp[0],
+                        "answer": tmp[1]
+                });
+            })
+        }
+    });
+});
+
+// #endregion
+
+// #region Tests
+
+app.get('/API/csgo/online', (req, res) => {
     res.json({
-        message: "Welcome to the API"
+        message: "The API is online!"
     });
 });
 
@@ -36,17 +146,17 @@ app.post('/API/csgo/token', verifyToken, (req, res) => {
             res.sendStatus(403);
         } else {
             res.json({
-                message: 'Post created...',
+                message: 'Post successful!',
+                login: true,
                 authData
-        });
-    };
-});
-    res.json({
-        message: "Post created..."
+            });
+        }
     });
 });
 
-// Token Stuff
+// #endregion
+
+// #region Token
 
 function verifyToken(req, res, next) {
     const bearerHeader = req.headers['authorization'];
@@ -56,11 +166,11 @@ function verifyToken(req, res, next) {
         next();
     } else {
         res.sendStatus(403);
-    }
+    };
 }
 
 app.post('/API/csgo/login', (req, res) => {
-    if (req.body["password"] === password) {
+    if (req.body["password"] === tokenpasswd) {
         let user = {
             id: 1 + count,
             username: req.body["username"],
@@ -73,63 +183,8 @@ app.post('/API/csgo/login', (req, res) => {
             });
         });
     } else {
-        res
+        res.sendStatus(403);
     }
-});
+})
 
-
-
-
-// provide me with a link to a guide, how i can use a token for my api
-// https://www.youtube.com/watch?v=7nafaH9SddU
-
-// Ultimate Custom Smart Home Part
-
-// app.put("/UCSH/pStatus", (req, res) => { // RUN BY PITOP
-//     clearTimeout(timeout)
-//     for (let plug in req.body) {
-//         localPlugs[plug] = req.body[plug]
-//     }
-//     timeout = setTimeout(() => {
-//         localPlugs = {}
-//     }, 5000);
-//     res.json({
-//         localRequests
-//     })
-//     localRequests = {}
-// })
-
-// app.put("/UCSH/pRequest", (req, res) => { // RUN BY WEBSERVER
-//     for (let request in req.body) {
-//         localRequests[request] = req.body[request]
-//     }
-//     res.json({ message: "Requests were updated." })
-// })
-
-// app.get("/UCSH/gStatus", (req, res) => { // RUN BY WEBSERVER
-//     res.json({
-//         localPlugs
-//     })
-// })
-
-// // Reset
-
-// app.put("/UCSH/pReset/:dict", (req, res) => { // RUN BY WEBSERVER
-//     var dict; var name; var msg
-    
-//     if (req.body["reset"]) {
-//         if (req.params.dict == "plugs") {
-//             localPlugs = {}
-//             name = "localPlugs"
-//         }
-//         else if (req.params.dict == "requests") {
-//             localRequests = {}
-//             name = "localRequests"
-//         }
-//         msg = `${name} was`
-//     }
-//     else {
-//         msg = `was not`
-//     }
-//     res.json({ message: `The database ${msg} wiped` })
-// })
+// #endregion

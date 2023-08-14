@@ -41,7 +41,8 @@ services:
     networks:
       - t3lls_web-api-postgres_net
     volumes:
-      - ./jsapi/app/:/usr/src/app/
+      - ./jsapi/app/index.js:/usr/src/app/index.js
+      - ./jsapi/app/package.json:/usr/src/app/package.json
       - ./jsapi/node_modules:/usr/src/app/node_modules
     working_dir:
       /usr/src/app
