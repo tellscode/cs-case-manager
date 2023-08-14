@@ -34,11 +34,16 @@ services:
       - postgres-adminer_net
 
   jsapi:
-    build:
-      context: ./jsapi
-      dockerfile: Dockerfile
+    image: node:latest
     restart: always
     ports:
       - 8080:8080
     networks:
       - t3lls_web-api-postgres_net
+    volumes:
+      - ./jsapi/app/:/usr/src/app/
+      - ./jsapi/node_modules:/usr/src/app/node_modules
+    working_dir:
+      /usr/src/app
+    command:
+      ["sh", "-c", "npm install && node index.js"]

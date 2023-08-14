@@ -1,13 +1,17 @@
+# Use an official Node.js runtime as the base image
 FROM node:latest
 
-WORKDIR /home/ubuntu/xtance3block/cs_case_manager/jsapi
+# Set the working directory in the container
+WORKDIR /usr/src/app
 
-COPY package*.json ./
+# Copy package.json and package-lock.json to the container
+COPY app/package*.json ./
 
+# Install dependencies
 RUN npm install
 
-COPY . .
+# Copy the application code to the container
+COPY app/index.js ./
 
-EXPOSE 8080
-
-CMD [ "node", "index.js" ]
+# Specify the command to start the application
+CMD ["node", "index.js"]
