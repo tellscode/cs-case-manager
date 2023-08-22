@@ -3,8 +3,6 @@ import cors from "cors"
 import jwt from "jsonwebtoken"
 import pg from "pg"
 
-// change import to require
-
 const app = express()
 const PORT = 8080
 
@@ -18,7 +16,8 @@ const pgValues = {
     "db": "csgo"
 }
 
-var controlSets = {}
+var insertSets = {}
+var selectSets = {}
 var count = 0
 
 app.listen(
@@ -26,7 +25,28 @@ app.listen(
     () => console.log(`Live on https://t3l.ls/API/csgo Port: ${PORT}`)
 )
 
-class Control {
+// Example One
+// SELECT Account.ID, Account.Username, Account.Name, Account.Friendcode, XPState.Time, XPState.Level, XPState.XPState
+// FROM Account
+// INNER JOIN XPState ON Account.ID = XPState.AccountID
+// WHERE XPState.Time = (SELECT MAX(Time) FROM XPState WHERE XPState.AccountID = Account.ID)
+
+
+// Example Two
+// SELECT Account.ID, Account.Username, Account.Name, Account.Friendcode, XPState.Time, XPState.Level, XPState.XPState, ItemType.Name AS ItemTypeName
+// FROM Account
+// INNER JOIN XPState ON Account.ID = XPState.AccountID
+// INNER JOIN ItemDomain ON Account.ID = ItemDomain.AccountID
+// INNER JOIN ItemType ON ItemDomain.ItemTypeID = ItemType.ID
+// WHERE XPState.Time = (SELECT MAX(Time) FROM XPState WHERE XPState.AccountID = Account.ID)
+// AND ItemDomain.Time = (SELECT MAX(Time) FROM ItemDomain WHERE ItemDomain.AccountID = Account.ID)
+
+// SELECT Level, XP FROM autoedit.XPState WHERE {Account} = (SELECT Name FROM public.Account WHERE ID = {AccountID}) AND Time = (SELECT MAX(Time) FROM autoedit.XPState WHERE {Account} = (SELECT Name FROM public.Account WHERE ID = {AccountID}))
+
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+// #region INSERT Set Class & Functions
+
+class InsertSet {
     constructor(_name, _table, _control) {
         this.name = _name
         this.table = _table
@@ -57,17 +77,109 @@ class Control {
     }
 }
 
-app.post('/API/csgo/createControl', verifyToken, (req, res) => {
+app.post('/API/csgo/query', verifyToken, (req, res) => {
     jwt.verify(req.token, 'secretkey', (err, authData) => {
         if (err) {
             res.sendStatus(403);
         } else {
-            controlSets[req.body["name"]] = new Control(req.body["name"], req.body["table"], req.body["control"]);
+            let tmp = executeSQL(req.headers.username, req.headers.password, req.body.command)
+                .then(tmp => {
+                    res.json({
+                        "error": tmp[0],
+                        "answer": tmp[1]
+                });
+            })
+        }
+    });
+});
+
+async function executeSQL(username, password, command) {
+    let tmp = [true, "Error"]
+    try {
+        const pool = new pg.Pool({
+            user: username,
+            host: pgValues["host"],
+            port: pgValues["port"],
+            database: pgValues["db"],
+            password: password
+        });
+
+        tmp = [false, await pool.query(command)];
+    } catch (error) {
+        tmp = [true, error];
+    }
+    return tmp;
+}
+
+// #endregion
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+// #region SELECT Set Class & Functions
+
+class SelectSet {
+    constructor(_name, _query) {
+        this.name = _name
+        this.table = _query
+        this.count = (_query.match(/~/g) || []).length
+    }
+
+    createWhereLine() {
+        let tmp = []
+        for (const c of this.control) {
+            if (c["subquery"] === null) {
+                tmp.push(`'~${c["order"]}~'`)
+            } else {
+                tmp.push(`(SELECT "${c["subquery"]["select"]}" FROM "${c["subquery"]["from"]}" WHERE "${c["subquery"]["where"]}" = '~${c["order"]}~')`)
+            }
+        }
+        return tmp.join(", ")
+    }
+}
+
+
+
+// #endregion
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+// #region INSERT & SELECT Shared Assets
+
+
+
+// #endregion
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+// #region Sets Functions
+
+app.post('/API/csgo/createInsertSet', verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            controlSets[req.body["name"]] = new InsertSet(req.body["name"], req.body["table"], req.body["control"]);
             res.json({
-                message: "Control created!",
+                message: "InsertSet created!",
                 sqlHead: controlSets[req.body["name"]].sqlHead,
                 sqlLine: controlSets[req.body["name"]].sqlLine,
                 sqlTail: controlSets[req.body["name"]].sqlTail
+            });
+        }
+    });
+});
+
+app.post('/API/csgo/createSelectSet', verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            selectSets[req.body["name"]] = new SelectSet(req.body["name"], req.body["query"]);
+            res.json({
+                message: "SelectSet created!",
+                sqlHead: selectSets[req.body["name"]].sqlHead,
+                sqlLine: selectSets[req.body["name"]].sqlLine,
+                sqlTail: selectSets[req.body["name"]].sqlTail
             });
         }
     });
@@ -94,69 +206,23 @@ app.post('/API/csgo/sendData', verifyToken, (req, res) => {
     });
 });
 
+// #endregion
+// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// ////////// //////////
+
+
 // #region Database
 
-async function executeSQL(username, password, command) {
-    let tmp = [true, "Error"]
-    try {
-        const pool = new pg.Pool({
-            user: username,
-            host: pgValues["host"],
-            port: pgValues["port"],
-            database: pgValues["db"],
-            password: password
-        });
 
-        tmp = [false, await pool.query(command)];
-    } catch (error) {
-        tmp = [true, error];
-    }
-    return tmp;
-}
 
-app.post('/API/csgo/query', verifyToken, (req, res) => {
-    jwt.verify(req.token, 'secretkey', (err, authData) => {
-        if (err) {
-            res.sendStatus(403);
-        } else {
-            let tmp = executeSQL(req.headers.username, req.headers.password, req.body.command)
-                .then(tmp => {
-                    res.json({
-                        "error": tmp[0],
-                        "answer": tmp[1]
-                });
-            })
-        }
-    });
-});
+
 
 // #endregion
 
-// #region Tests
 
-app.get('/API/csgo/online', (req, res) => {
-    res.json({
-        message: "The API is online!"
-    });
-});
 
-app.post('/API/csgo/token', verifyToken, (req, res) => {
-    jwt.verify(req.token, 'secretkey', (err, authData) => {
-        if (err) {
-            res.sendStatus(403);
-        } else {
-            res.json({
-                message: 'Post successful!',
-                login: true,
-                authData
-            });
-        }
-    });
-});
 
-// #endregion
-
-// #region Token
+// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ //////////
+// #region Token Functions
 
 function verifyToken(req, res, next) {
     const bearerHeader = req.headers['authorization'];
@@ -188,3 +254,30 @@ app.post('/API/csgo/login', (req, res) => {
 })
 
 // #endregion
+// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ //////////
+
+// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ //////////
+// #region Tests
+
+app.get('/API/csgo/online', (req, res) => {
+    res.json({
+        message: "The API is online!"
+    });
+});
+
+app.post('/API/csgo/token', verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            res.json({
+                message: 'Post successful!',
+                login: true,
+                authData
+            });
+        }
+    });
+});
+
+// #endregion
+// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ ////////// \\\\\\\\\\ //////////
