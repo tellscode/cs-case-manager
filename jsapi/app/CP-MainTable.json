@@ -1,9 +1,0 @@
-{
-    "name": "tableWriter",
-    "table": "Account",
-    "select": [
-        [ True, "Table", "Value", "ForeignKey", "condition"],
-        [ False, "Table2", "Value", "Foreign2Key", "condition"]
-
-    ]
-}
