@@ -1,27 +1,72 @@
-// Example One
-// SELECT Account.ID, Account.Username, Account.Name, Account.Friendcode, XPState.Time, XPState.Level, XPState.XPState
-// FROM Account
-// INNER JOIN XPState ON Account.ID = XPState.AccountID
-// WHERE XPState.Time = (SELECT MAX(Time) FROM XPState WHERE XPState.AccountID = Account.ID)
+// \\\\\\\\\\ Import / Export ////////// \\
 
-// Example Two
-// SELECT Account.ID, Account.Username, Account.Name, Account.Friendcode, XPState.Time, XPState.Level, XPState.XPState, ItemType.Name AS ItemTypeName
-// FROM Account
-// INNER JOIN XPState ON Account.ID = XPState.AccountID
-// INNER JOIN ItemDomain ON Account.ID = ItemDomain.AccountID
-// INNER JOIN ItemType ON ItemDomain.ItemTypeID = ItemType.ID
-// WHERE XPState.Time = (SELECT MAX(Time) FROM XPState WHERE XPState.AccountID = Account.ID)
-// AND ItemDomain.Time = (SELECT MAX(Time) FROM ItemDomain WHERE ItemDomain.AccountID = Account.ID)
+import express from "express"
+import jwt from "jsonwebtoken"
 
-// SELECT Level, XP FROM autoedit.XPState WHERE {Account} = (SELECT Name FROM public.Account WHERE ID = {AccountID}) AND Time = (SELECT MAX(Time) FROM autoedit.XPState WHERE {Account} = (SELECT Name FROM public.Account WHERE ID = {AccountID}))
+import * as t3Utility from "./Utility.js"
+import * as t3Token from "./Token.js"
 
+export const t3ISetR = express.Router()
+
+// \\\\\\\\\\ Variables ////////// \\
+
+var insertSets = {}
+
+// \\\\\\\\\\ API URI Parts ////////// \\
+
+// Header:  token
+// Body:    name, table, control
+t3ISetR.post('/createInsertSet', t3Token.verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            for (const [key, value] of Object.entries(req.body)) {
+                insertSets[key] = new InsertSet(value);
+                res.json({
+                    "message": "InsertSet created!",
+                    "sqlHead": insertSets[key].sqlHead,
+                    "sqlLine": insertSets[key].sqlLine,
+                    "sqlTail": insertSets[key].sqlTail
+                });
+            }     
+        }
+    });
+});
+
+// Send Data as specified in a InsertSet Object
+t3ISetR.post('/sendData', t3Token.verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            let tmp = []
+            for (const d of req.body["data"]) {
+                try {
+                    tmp.push(t3Utility.executeSQL(req.headers, insertSets[req.body["name"]].query(d)))
+                }
+                catch (err) {
+                    res.json({"name": "error", "error": `no Set with name '${req.body["name"]}'`})
+                }
+            }
+            Promise.all(tmp)
+                .then(responses => {
+                    res.json(Object.values(responses))
+                })
+        }
+    });
+});
+
+// \\\\\\\\\\ Classes and Functions ////////// \\
 
 export class InsertSet {
-    constructor(_name, _table, _control) {
-        this.name = _name
-        this.table = _table
-        this.control = _control
-        this.sqlHead = `INSERT INTO "${_table}" ("${_control.map(dict => dict["name"]).join('", "')}") VALUES (`
+    // body: Data: {"table": "account", "control": [{"name": "time", "order": 1, "subquery": null}, {"name": "account_id", "order": 2, "subquery": {"select": "id", "from": "public.account", "where": "name"}}, {"name": "level", "order": 3, "subquery": null}, {"name": "xp", "order": 4, "subquery": null}]}
+    // header: {'Authorization': 'Bearer eyJhbGciOiJIjt4bKS4', 'Content-Type': 'application/json'}
+
+    constructor(_body) {
+        this.table = _body["table"]
+        this.control = _body["control"]
+        this.sqlHead = `INSERT INTO "${this.table}" ("${this.control.map(dict => dict["name"]).join('", "')}") VALUES (`
         this.sqlLine = this.createSqlLine()
         this.sqlTail = ");"
     }
@@ -45,22 +90,8 @@ export class InsertSet {
         }
         return tmp
     }
-}
 
-export async function executeSQL(username, password, command) {
-    let tmp = [true, "Error"]
-    try {
-        const pool = new pg.Pool({
-            user: username,
-            host: pgValues["host"],
-            port: pgValues["port"],
-            database: pgValues["db"],
-            password: password
-        });
-
-        tmp = [false, await pool.query(command)];
-    } catch (error) {
-        tmp = [true, error];
+    query(_data) {
+        return this.sqlHead + this.fillSqlLine(_data) + this.sqlTail
     }
-    return tmp;
 }
