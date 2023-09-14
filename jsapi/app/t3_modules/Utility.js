@@ -33,13 +33,38 @@ t3UtilityR.post('/query', t3Token.verifyToken, (req, res) => {
         if (err) {
             res.sendStatus(403);
         } else {
-            let tmp = executeSQL(req.headers.username, req.headers.password, req.body.command)
+            let tmp = executeSQL(req.headers, req.body.command)
                 .then(tmp => {
                     res.json({
                         "error": tmp[0],
                         "answer": tmp[1]
                 });
             })
+        }
+    });
+});
+
+t3UtilityR.post('/resetIndex', t3Token.verifyToken, (req, res) => {
+    jwt.verify(req.token, 'secretkey', (err, authData) => {
+        if (err) {
+            res.sendStatus(403);
+        } else {
+            let tmp = {};
+            let promises = [];
+            for (const t of req.body["table"]) {
+                const sql = `
+                    ALTER SEQUENCE ${t}_idseq NO MAXVALUE MINVALUE 0;
+                    SELECT setval('${t}_idseq', COALESCE((SELECT MAX(id) FROM ${t}), 0));
+                `;
+                promises.push(executeSQL(req.headers, sql));
+            }
+            Promise.all(promises)
+                .then(results => {
+                    results.forEach((result, index) => {
+                        tmp[req.body["table"][index]] = result;
+                    });
+                    res.json(tmp);
+                })
         }
     });
 });
