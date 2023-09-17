@@ -79,7 +79,6 @@ t3SSetR.post('/getDataTokenless', (req, res) => {
 
 export class SelectSet {
     constructor(_body) {
-        this.name = _body["name"]
         this.sql = _body["query"]
         this.count = (this.sql.match(/~/g) || []).length / 2
         console.log("count: " + this.count)
@@ -101,7 +100,6 @@ export class SelectSet {
 // EXECUTE:
 
 selectSets["dashboardWed"] = new SelectSet({
-    "name": "dashboardWed",
     "query": `SELECT a.id, x.time, a.nick, a.link, a.friendcode_cs, a.friendcode_steam, x.level, x.xp, x.rating, wed.wed_xp, wed.wed_level
               FROM account AS a
               JOIN xp_state AS x ON a.id = x.account_id
