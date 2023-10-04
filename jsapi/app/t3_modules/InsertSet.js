@@ -46,7 +46,7 @@ t3ISetR.post('/sendData', t3Token.verifyToken, (req, res) => {
                     tmp.push(t3Utility.executeSQL(req.headers, insertSets[req.body["name"]].query(d)))
                 }
                 catch (err) {
-                    res.json({"name": "error", "error": `no Set with name '${req.body["name"]}'`})
+                    tmp.push({"name": "error", "error": `no Set with name '${req.body["name"]}'`})
                 }
             }
             Promise.all(tmp)
@@ -95,3 +95,19 @@ export class InsertSet {
         return this.sqlHead + this.fillSqlLine(_data) + this.sqlTail
     }
 }
+
+// \\\\\\\\\\ Execute ////////// \\
+
+insertSets["insertAccount"] = new InsertSet({
+    "table": "secret\".\"login",
+    "control": [{
+            "name": "username",
+            "order": 1,
+            "subquery": null
+        },{
+            "name": "password", 
+            "order": 2,
+            "subquery": null
+        }
+    ]
+})

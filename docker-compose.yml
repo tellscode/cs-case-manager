@@ -49,3 +49,4 @@ services:
       /usr/src/app
     command:
       ["sh", "-c", "npm install && node index.js"]
+    stop_grace_period: 1s

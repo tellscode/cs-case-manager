@@ -2,12 +2,21 @@
 
 import express from "express"
 import jwt from "jsonwebtoken"
+import bcrypt from 'bcrypt'
+
+import * as t3Utility from "./Utility.js"
 
 export const t3TokenR = express.Router()
 
 // \\\\\\\\\\ Variables ////////// \\
 
 const tokenpasswd = "wgJBIxmE5sFlvUcOs8MT"
+
+var dbHeader = {
+    username: "manual",
+    password: "manual13tell",
+}
+
 var count = 0
 
 // \\\\\\\\\\ API URI Parts ////////// \\
@@ -46,7 +55,56 @@ t3TokenR.post('/token', verifyToken, (req, res) => {
     });
 });
 
+// \\\\\\\\\\ Password Database ////////// \\
+
+// Create Password
+t3TokenR.post('/register', (req, res) => {
+    req.body["username"]
+    t3Utility.executeSQL(dbHeader, `SELECT COUNT(username) from secret.login WHERE username = '${req.body['username']}'`)
+        .then(rsp => {
+            if (rsp["rows"][0]["count"] == 0) {
+                t3Utility.executeSQL(dbHeader, `INSERT INTO secret.login (username, password) VALUES ('${req.body['username']}', '${bcryptHashSync(req.body['password'])}')`)
+                    .then(rsp => {
+                    res.json({
+                        message: 'Registration successful!'
+                    });
+                })
+            } else {
+                res.json({
+                    message: 'Username already taken!'
+                });
+            }
+        })       
+});
+
+// Check Password
+t3TokenR.post('/signin', (req, res) => {
+    req.body["username"]
+    t3Utility.executeSQL(dbHeader, `SELECT password from secret.login WHERE username = '${req.body['username']}'`)
+        .then(rsp => {
+            if (bcryptCompare(req.body['password'], rsp["rows"][0]["password"])) {
+                res.json({
+                    message: 'Login successful!'
+                });
+            } else {
+                res.json({
+                    message: 'Unknown Username or Password!'
+                });
+            }
+        })       
+});
+
 // \\\\\\\\\\ Classes and Functions ////////// \\
+
+function bcryptHashSync(password) {
+    const salt = bcrypt.genSaltSync(10);
+    const hash = bcrypt.hashSync(password, salt);
+    return hash;
+  }
+
+function bcryptCompare(password, hash) {
+    return bcrypt.compareSync(password, hash)
+}
 
 export function verifyToken(req, res, next) {
     const bearerHeader = req.headers['authorization'];

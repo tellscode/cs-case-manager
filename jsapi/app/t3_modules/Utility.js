@@ -69,6 +69,10 @@ t3UtilityR.post('/resetIndex', t3Token.verifyToken, (req, res) => {
     });
 });
 
+// text content 
+
+// get by idea
+
 // \\\\\\\\\\ Classes and Functions ////////// \\
 
 export async function executeSQL(_header, command) {

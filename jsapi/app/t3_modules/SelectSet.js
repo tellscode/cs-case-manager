@@ -117,4 +117,12 @@ selectSets["dashboardWed"] = new SelectSet({
               ) AS wed ON a.id = wed.account_id
               WHERE x_max.account_id IS NULL
               ORDER BY x.time DESC;`
-  })
+})
+
+selectSets["lastWattage"] = new SelectSet({
+    "query": `SELECT wattage
+              FROM power.consumption
+              WHERE time >= now() - interval '1 minute'
+              ORDER BY time DESC
+              LIMIT 1;`
+})
