@@ -81,7 +81,6 @@ export class SelectSet {
     constructor(_body) {
         this.sql = _body["query"]
         this.count = (this.sql.match(/~/g) || []).length / 2
-        console.log("count: " + this.count)
     }
 
     fillSqlLine(_data) {
@@ -125,4 +124,12 @@ selectSets["lastWattage"] = new SelectSet({
               WHERE time >= now() - interval '1 minute'
               ORDER BY time DESC
               LIMIT 1;`
+})
+
+selectSets["lvl_xp_select_wNick"] = new SelectSet({
+    "query": `SELECT xp_state.* FROM xp_state JOIN account ON xp_state.account_id = account.id WHERE account.nick = '~1~' ORDER BY xp_state.time DESC LIMIT 1;`
+})
+
+selectSets["all_nicks_select"] = new SelectSet({
+    "query": `SELECT account.nick FROM account`
 })

@@ -3,6 +3,7 @@
 import express from "express"
 import pg from "pg"
 import jwt from "jsonwebtoken"
+import mysql from "mysql"
 
 import * as t3Token from "./Token.js"
 
@@ -13,7 +14,7 @@ export const t3UtilityR = express.Router()
 const pgValues = {
     "host": "cs_case_manager-postgres-1",
     "port": "5432",
-    "db": "csgo"
+    "db": "csgo"    // TODO: Change to cs2 / cs
 }
 
 // \\\\\\\\\\ API URI Parts ////////// \\
@@ -75,20 +76,24 @@ t3UtilityR.post('/resetIndex', t3Token.verifyToken, (req, res) => {
 
 // \\\\\\\\\\ Classes and Functions ////////// \\
 
-export async function executeSQL(_header, command) {
-    let tmp = {"name": "error"}
+export async function execuBuildSQL(_header, command, values) {
+    if (values.length > 0) {
+        command = mysql.format(command, values);
+    }
+    let tmp = {fullCommand: command}
     try {
         const pool = new pg.Pool({
-            user: _header["username"],
-            host: pgValues["host"],
-            port: pgValues["port"],
-            database: pgValues["db"],
-            password: _header["password"]
+            user: _header.username,
+            host: pgValues.host,
+            port: pgValues.port,
+            database: pgValues.db,
+            password: _header.password
         })
-        tmp = await pool.query(command);
-    } catch (error) {
-        tmp = error;
+        tmp = await pool.query(command)
+    } catch (err) {
+        tmp.error = true
+        tmp.errormsg = err
+    } finally {
+        return tmp
     }
-    tmp["command"] = command
-    return tmp;
 }

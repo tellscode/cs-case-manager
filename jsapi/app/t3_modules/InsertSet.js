@@ -98,7 +98,7 @@ export class InsertSet {
 
 // \\\\\\\\\\ Execute ////////// \\
 
-insertSets["insertAccount"] = new InsertSet({
+insertSets["insert_account"] = new InsertSet({
     "table": "secret\".\"login",
     "control": [{
             "name": "username",
@@ -111,3 +111,36 @@ insertSets["insertAccount"] = new InsertSet({
         }
     ]
 })
+
+insertSets["xp"] = new InsertSet({
+    "table": "xp_state",
+        "control": [{
+                "name": "time",
+                "order": 1,
+                "subquery": null
+            },{
+                "name": "account_id", 
+                "order": 2,
+                "subquery": {
+                    "select" : "id",
+                    "from" : "account",
+                    "where" : "nick"
+                }
+            },{
+                "name": "level", 
+                "order": 3,
+                "subquery": null
+            },{
+                "name": "xp", 
+                "order": 4,
+                "subquery": null
+            },{
+                "name": "rating", 
+                "order": 5,
+                "subquery": null
+            }
+        ]
+    }
+)
+
+// console.log(insertSets["xp"].sqlHead, insertSets["xp"].sqlLine, insertSets["xp"].sqlTail)
