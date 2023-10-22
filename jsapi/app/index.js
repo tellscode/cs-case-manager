@@ -11,12 +11,12 @@ const app = express()
 const PORT = 8080
 
 app.use(express.json())
-app.use('/API/csgo/t3ISet', t3ISetR)
-app.use('/API/csgo/t3SSet', t3SSetR)
-app.use('/API/csgo/t3Token', t3TokenR)
-app.use('/API/csgo/t3Utility', t3UtilityR)
+app.use('/API/cs/t3ISet', t3ISetR)
+app.use('/API/cs/t3SSet', t3SSetR)
+app.use('/API/cs/t3Token', t3TokenR)
+app.use('/API/cs/t3Utility', t3UtilityR)
 
 app.listen(
     PORT,
-    () => console.log(`Live on https://t3l.ls/API/csgo Port: ${PORT}`)
+    () => console.log(`Live on https://t3l.ls/API/cs Port: ${PORT}`)
 )

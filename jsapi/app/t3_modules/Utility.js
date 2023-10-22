@@ -17,6 +17,11 @@ const pgValues = {
     "db": "csgo"    // TODO: Change to cs2 / cs
 }
 
+var dbHeader = {
+    username: "manual",
+    password: "manual13tell",
+}
+
 // \\\\\\\\\\ API URI Parts ////////// \\
 
 // Header:  -
@@ -57,11 +62,13 @@ t3UtilityR.post('/resetIndex', t3Token.verifyToken, (req, res) => {
                     ALTER SEQUENCE ${t}_idseq NO MAXVALUE MINVALUE 0;
                     SELECT setval('${t}_idseq', COALESCE((SELECT MAX(id) FROM ${t}), 0));
                 `;
-                promises.push(executeSQL(req.headers, sql));
+                promises.push(execuBuildSQL(dbHeader, sql, []));
             }
             Promise.all(promises)
                 .then(results => {
                     results.forEach((result, index) => {
+       
+       
                         tmp[req.body["table"][index]] = result;
                     });
                     res.json(tmp);
@@ -71,7 +78,6 @@ t3UtilityR.post('/resetIndex', t3Token.verifyToken, (req, res) => {
 });
 
 // text content 
-
 // get by idea
 
 // \\\\\\\\\\ Classes and Functions ////////// \\

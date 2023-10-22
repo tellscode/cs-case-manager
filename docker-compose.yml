@@ -2,51 +2,69 @@ version: "3.8"
 
 networks:
 
-  t3lls_web-api-postgres_net:
+  t3lls_gate--app_net:
     external: true
+
+  njs-cs--db-cs_net:
+    driver: bridge
 
   postgres-adminer_net:
     driver: bridge
 
 services:
 
-  postgres:
+  db-cs:
     image: postgres:latest
     restart: unless-stopped
     ports:
-      - 5432:5432
+      - 5433:5432
     networks:
-      - t3lls_web-api-postgres_net
+      - njs-cs--db-cs_net
       - postgres-adminer_net
     volumes:
       - ./postgres/data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: manual
       POSTGRES_PASSWORD: manual13tell
-      POSTGRES_DB: csgo
+      POSTGRES_DB: cs
 
   adminer:
     image: adminer
     restart: always
     ports:
-      - 3380:8080
+      - 3381:8080
     networks:
       - postgres-adminer_net
 
-  jsapi:
-    image: node:latest
+  njs-cs:
+    build:
+      context: ./njs-cs/next-app
+      dockerfile: prod.Dockerfile
     restart: always
     ports:
-      - 8080:8080
+      - 3000:3000
     networks:
-      - t3lls_web-api-postgres_net
+      - t3lls_gate--app_net
+    env_file:
+      - ./njs-cs/.env
+
+  njs-cs-dev:
+    container_name: cs_case_manager-njs-cs-dev
+    build:
+      context: ./njs-cs/next-app
+      dockerfile: dev.Dockerfile
+    restart: always
+    ports:
+      - 3003:3000
     volumes:
-      - ./jsapi/app/index.js:/usr/src/app/index.js
-      - ./jsapi/app/package.json:/usr/src/app/package.json
-      - ./jsapi/app/t3_modules/:/usr/src/app/t3_modules/
-      - ./jsapi/node_modules:/usr/src/app/node_modules
-    working_dir:
-      /usr/src/app
-    command:
-      ["sh", "-c", "npm install && node index.js"]
-    stop_grace_period: 1s
+      - ./njs-cs/next-app/src:/app/src
+      - ./njs-cs/next-app/public:/app/public
+      - ./njs-cs/next-app/node_modules:/app/node_modules
+    environment:
+      ENV_VARIABLE: ${ENV_VARIABLE}
+      NEXT_PUBLIC_ENV_VARIABLE: ${NEXT_PUBLIC_ENV_VARIABLE}
+    env_file:
+      - ./njs-cs/.env
+    
+    
+    

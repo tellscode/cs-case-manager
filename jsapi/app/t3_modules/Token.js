@@ -19,18 +19,17 @@ const usernameRegex = /^[a-z0-9._]+$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const sha256Regex = /\b[a-fA-F0-9]{64}\b/   // TODO: Learn regex
 
-// \\\\\\\\\\ API URI Parts ////////// \\
+// \\\\\\\\\\ LOGIN ////////// \\
 
 // Get a Token for a User which is registered in the db
 // URL: https://csgo.t3l.ls/API/csgo/t3Token/getToken
 // Header: -
 // Body: identifier (username or email), password
 
-t3TokenR.post('/getToken', async (req, res) => {
+t3TokenR.post('/getLoginToken', async (req, res) => {
     try {
-        var rawUserdata = await t3Utility.execuBuildSQL(dbHeader, 'SELECT id, username, email, password from secret.login WHERE username = ? OR email = ?', [req.body["identifier"], req.body["identifier"]])
-        var userdata = rawUserdata.rows[0]
-        if (req.body.password == userdata.password) {
+        var userdata = (await t3Utility.execuBuildSQL(dbHeader, 'SELECT id, username, email, password from secret.login WHERE username = ? OR email = ?', [req.body["identifier"], req.body["identifier"]]))["rows"][0]
+        if (bcryptCompare(req.body.password, userdata.password)) {
             var user = {
                 id: userdata.id,
                 username: userdata.username,
@@ -39,7 +38,8 @@ t3TokenR.post('/getToken', async (req, res) => {
             jwt.sign({user}, 'secretkey', { expiresIn: '24h' }, (err, token) => {
                 res.json({
                     "token": token,
-                    "message": "Login successful!"
+                    "expires": expiresIn,
+                    "message": "Token successfully obtained!"
                 });
             });
         } else {
@@ -48,7 +48,7 @@ t3TokenR.post('/getToken', async (req, res) => {
             });
         }
     } catch {
-        console.log(`/getToken Error: ${rawUserdata}`)
+        console.log(`/getLoginToken Error: ${rawUserdata}`)
         res.json({
             "message": "Unknown Username or eMail!"
         });
@@ -59,7 +59,7 @@ t3TokenR.post('/getToken', async (req, res) => {
 // URL: https://csgo.t3l.ls/API/csgo/t3Token/checkToken
 // Header: token
 // Body: -
-t3TokenR.post('/checkToken', verifyToken, (req, res) => {
+t3TokenR.post('/checkLoginToken', verifyToken, (req, res) => {
     jwt.verify(req.token, 'secretkey', (err, authData) => {
         if (err) {
             res.sendStatus(403);
@@ -73,7 +73,7 @@ t3TokenR.post('/checkToken', verifyToken, (req, res) => {
     });
 });
 
-// \\\\\\\\\\ Password Database ////////// \\
+// \\\\\\\\\\ REGISTER ////////// \\
 
 // Get the salt for secure registration
 // URL: https://csgo.t3l.ls/API/csgo/t3Token/register
@@ -83,10 +83,10 @@ t3TokenR.post('/checkToken', verifyToken, (req, res) => {
 t3TokenR.post('/generateSalt', async (req, res) => {
     try {
         if (!usernameRegex.test(req.body.username)) {
-            res.status(400).json({ message: 'Username must only contain lowercase, numbers, underscores and dots.' });
+            return res.status(400).json({ message: 'Username must only contain lowercase, numbers, underscores and dots.' });
         }
         if (!emailRegex.test(req.body.email)) {
-            res.status(400).json({ message: 'eMail must be valid format.' });
+            return res.status(400).json({ message: 'eMail must be valid format.' });
         }
 
         var loginCounts = (await t3Utility.execuBuildSQL(dbHeader, // search name / email in login table
@@ -113,31 +113,31 @@ t3TokenR.post('/generateSalt', async (req, res) => {
                     [req.body.username, req.body.email, salt]))
                 // console.log(insertPreLogin) // TODO: Check what happens if insert fails
 
-                res.json({ // return salt to client
+                return res.json({ // return salt to client
                     message: 'Salt generated!',
                     salt: salt
                 });
             } else if (preLoginCounts.username > 0) { // TODO: for loop for name / email in table
-                res.json({
+                return res.json({
                     message: 'Username already taken!'
                 });
             } else if (preLoginCounts.email > 0) {
-                res.json({
-                    message: 'eMail already taken!'
+                return res.json({
+                    message: 'eMail already in use!'
                 });
             }
         } else if (loginCounts.username > 0) {
-            res.json({
+            return res.json({
                 message: 'Username already taken!'
             });
         } else if (loginCounts.email > 0) {
-            res.json({
-                message: 'eMail already taken!'
+            return res.json({
+                message: 'eMail already in use!'
             });
         }
     } catch (err) {
         console.error("/generateSalt Error:", err.message, err.stack, err.name, err)
-        res.json({
+        return res.json({
             message: 'Unknown Error!'
         });
     }       
@@ -146,6 +146,26 @@ t3TokenR.post('/generateSalt', async (req, res) => {
 // Nachteil wenn jemand fuschen will kann er ein einfacheres Passwort nehmen und es wird nicht bemerkt.
 // Nachteil wenn jemand einen eigenen Salt zum Hashen verwendet wird dies nicht vom Server bemerkt.
 
+// Get the Salt for a registered user
+// URL: https://csgo.t3l.ls/API/csgo/t3Token/getSalt
+// Header: -
+// Body: identifier (username or email)
+
+t3TokenR.post('/getSalt', async (req, res) => {
+    try {
+        var salt = (await t3Utility.execuBuildSQL(dbHeader, 'SELECT salt from secret.login WHERE username = ? OR email = ?', [req.body["identifier"], req.body["identifier"]]))["rows"][0]["salt"]
+        return res.json({
+            "salt": salt,
+            "message": "Salt successfully obtained!"
+        });
+    } catch {
+        console.log(`/getLoginToken Error: ${rawUserdata}`)
+        res.json({
+            "message": "Unknown Username or eMail!"
+        });
+    }
+})
+
 // Register an Account
 // URL: https://csgo.t3l.ls/API/csgo/t3Token/register
 // Header: -
@@ -153,15 +173,14 @@ t3TokenR.post('/generateSalt', async (req, res) => {
 
 t3TokenR.post('/register', async (req, res) => {
     if (!sha256Regex.test(req.body.password)) {
-        res.status(400).json({ message: 'Password must be a SHA256 hash.' });
+        return res.status(400).json({ message: 'Password must be a SHA256 hash.' });
     }
     if (!usernameRegex.test(req.body.username)) {
-        res.status(400).json({ message: 'Username must only contain lowercase, numbers, underscores and dots.' });
+        return res.status(400).json({ message: 'Username must only contain lowercase, numbers, underscores and dots.' });
     }
     if (!emailRegex.test(req.body.email)) {
-        res.status(400).json({ message: 'eMail must be valid format.' });
+        return res.status(400).json({ message: 'eMail must be valid format.' });
     }
-
     try {
         var preLoginR = (await t3Utility.execuBuildSQL(dbHeader, // search name / email in prelogin table
             `SELECT username, email, salt FROM secret.prelogin WHERE username = ? AND email = ? AND salt = ?`,
@@ -180,60 +199,17 @@ t3TokenR.post('/register', async (req, res) => {
         // console.log(deletePreLogin) // TODO: Check what happens if delete fails
         console.log("Point3")
 
-        res.json({
+        return res.json({
             message: 'Registration successful!'
         })
 
     } catch (err) {
         console.log(`/register Error: ${err}`)
-        res.json({
+        return res.json({
             message: 'Unknown Error!'
         });
     }
 });
-
-// Sign In with Account
-// URL: https://csgo.t3l.ls/API/csgo/t3Token/signin
-// Header: -
-// Body: username, password
-
-t3TokenR.post('/login', (req, res) => {
-    t3Utility.executeSQL(dbHeader, `SELECT password from secret.login WHERE username = '${req.body['username']}'`)
-        .then(rsp => {
-            if (bcryptCompare(req.body['password'], rsp["rows"][0]["password"])) {
-                res.json({
-                    message: 'Login successful!'
-                });
-            } else {
-                res.json({
-                    message: 'Unknown Username or Password!'
-                });
-            }
-        })       
-});
-
-// USE THIS AS FAST AS POSSIBLE
-
-// var connection = mysql.createConnection({
-//   host     : 'localhost',
-//   user     : 'me',
-//   password : 'secret',
-//   database : 'my_db'
-// });
-
-// connection.connect();
-
-// let usernameOrEmail = 'userInput'; // This should be the input from the user
-// let sql = 'SELECT password FROM secret.login WHERE username = ? OR email = ?';
-// let inserts = [usernameOrEmail, usernameOrEmail];
-
-
-// connection.query(sql, function (error, results, fields) {
-//   if (error) throw error;
-//   // Do something with results
-// });
-
-// connection.end();
 
 
 // \\\\\\\\\\ Classes and Functions ////////// \\
@@ -255,6 +231,6 @@ export function verifyToken(req, res, next) {
         req.token = bearer;
         next();
     } else {
-        res.sendStatus(403);
+        return res.sendStatus(403);
     };
 }
