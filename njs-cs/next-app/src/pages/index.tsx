@@ -1,77 +1,61 @@
 import Head from 'next/head'
-import Image from 'next/image'
 import styles from '../styles/Home.module.css'
-import Dashboard from './dashboard'
+
+import { useState } from 'react'
+import { useEffect } from 'react';
+import { motion } from 'framer-motion'
+
+import PopupAuth from './popupAuth'
+
 
 export default function Home() {
   
-  // here i can write
+  const [authOpen, setAuthOpen] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+  const [effectActive, setEffectActive] = useState(false);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setEffectActive(true);
+    }, 1500);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  const togglePopup = () => {
+    setAuthOpen(authOpen === false ? true : false)
+    setIsVisible(isVisible === false ? true : false)
+  }
   
   return (
-    <div className={styles.container}>
-      <Head>
-        <title>Create Next app</title>
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <div className={styles.container}>
+        <Head>
+          <title>welcome to t3lls</title>
+          <link rel="icon" href="https://data.t3l.ls/media/t3.ico" />
+        </Head>
 
-      <Dashboard test="hallo test" hallo="böse"/>
+        <main className={styles.body}>
+          <div className={styles.videocontainer}>
+            <video muted autoPlay playsInline>
+                <source src="https://data.t3l.ls/media/LogoMove2s.mp4" type="video/mp4"></source>
+                <p>Your browser doesn't support HTML5 video. Here is a <a href="https://data.t3l.ls/media/t3lls.mp4">link to the video</a> instead.</p>
+            </video>
+            <p id="fade-in" className={`${styles.pfade} ${effectActive ? styles.active : ''}`}>Get started by loging in <a className={styles.a} onClick={togglePopup} >here</a></p>
+          </div>
 
-      <main className={styles.main}>
-        <h1 className={styles.title}>
-          Welcome to <a href="https://nextjs.org">sich</a> on Docker Compose!
-        </h1>
-
-        <p className={styles.description}>
-          Get started by editing{' '}
-          <code className={styles.code}>pages/index.tsx</code>
-        </p>
-
-        <div className={styles.grid}>
-          <a href="https://nextjs.org/docs" className={styles.card}>
-            <h3>Documentation &rarr;</h3>
-            <p>Find in-depth information about Next.js features and API.</p>
-          </a>
-
-          <a href="https://nextjs.org/learn" className={styles.card}>
-            <h3>Learn &rarr;</h3>
-            <p>Learn about Next.js in an interactive course with quizzes!</p>
-          </a>
-
-          <a
-            href="https://github.com/vercel/next.js/tree/master/examples"
-            className={styles.card}
-          >
-            <h3>Examples &rarr;</h3>
-            <p>Discover and deploy boilerplate example Next.js projects.</p>
-          </a>
-
-          <a
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.card}
-          >
-            <h3>Deploy &rarr;</h3>
-            <p>
-              Instantly deploy your Next.js site to a public URL with Vercel.
-            </p>
-          </a>
-        </div>
-      </main>
-
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com?utm_source=create-next-app&utm_medium=default-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Powered by{' '}
-          <span className={styles.logo}>
-            <Image src="/vercel.svg" alt="Vercel Logo" width={72} height={16} />
-          </span>
-        </a>
-      </footer>
-    </div>
+          {authOpen && (
+            <motion.div 
+              className={styles.unfocusButton} 
+              onClick={togglePopup}
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1, transition: { duration: 2 } }}
+            >
+              <div className={styles.unfocusInside} onClick={e => e.stopPropagation()}>
+                <PopupAuth/>
+              </div>    
+            </motion.div>
+          )}
+        </main>
+      </div>
   )
 }
 

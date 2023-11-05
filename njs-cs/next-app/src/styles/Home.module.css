@@ -1,15 +1,27 @@
+@import url('https://fonts.googleapis.com/css?family=Mohave&display=swap');
+
+.html {
+  margin: 0;
+}
+
 .container {
-  min-height: 100vh;
-  padding: 0 0.5rem;
+  position: static;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
+.a {
+  text-decoration: underline;
+}
+
+.a:hover {
+  cursor: pointer;
+}
+
 .main {
-  padding: 5rem 0;
-  flex: 1;
+  position: static;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -125,4 +137,81 @@
     width: 100%;
     flex-direction: column;
   }
+}
+
+.unfocusButton {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.650);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  opacity: 0;
+}
+
+.unfocusInside {
+  width: 100%;
+  max-width: 300px;
+  background-color: transparent;
+  box-shadow: 0 0 30px 30px #ff0000;
+  transition: all 0.5s ease-in-out;
+}
+
+.body {
+  background-color: black;
+  color: white;
+  font-family: 'Mohave', sans-serif;
+}
+
+.videocontainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.videocontainer video {
+  width: 100%;
+  height: auto;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.pfade {
+  opacity: 0;
+  text-align: center;
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+}
+
+.pfade.active {
+  opacity: 1;
+  animation: fadeIn ease 1s;
+  animation-fill-mode: both;
+  -webkit-animation: fadeIn ease 1s;
+  -moz-animation: fadeIn ease 1s;
+  -o-animation: fadeIn ease 1s;
+  -ms-animation: fadeIn ease 1s;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.visible {
+  opacity: 1;
+  transition: fadeIn 2s ease-in-out;
 }

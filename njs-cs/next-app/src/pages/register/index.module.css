@@ -1,0 +1,93 @@
+/* FILEPATH: /home/t3lls/xtance3block/cs_case_manager/njs-cs/next-app/src/pages/login/index.module.css */
+
+.formcontainer {
+    background-color: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+}
+
+.input {
+    background-color: transparent;
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+    width: 100%;
+    padding: 12px 20px;
+    font-weight: 600;
+    text-align: left;
+    display: inline-block;
+    border: 1px solid #cccccc;
+    box-sizing: border-box;
+    border-radius: 0px;
+    transition: 0.3s ease-in-out;
+}
+
+.input::placeholder {
+    color: #99999941;
+    font-weight: 50;
+    font-size: 12px;
+}
+
+.password {
+    -webkit-text-security: circle;
+}
+
+.formcontainer input[type=text]:focus, .formcontainer input[type=password]:focus {
+    border-radius: 0px;
+    outline: none;
+    box-shadow: 0 0 5px 1px #ffffffbb;
+}
+
+.tag {
+    color: rgb(255, 255, 255);
+    text-align: left;
+    margin: 0px;
+    font-weight: 600;
+    font-size: 12px;
+    display: inline-block;
+    width: 100%;
+}
+
+/* Style the submit button */
+.button {
+    background-color: hsl(0, 0%, 100%);
+    color: black;
+    padding: 12px 20px;
+    font-weight: 600;
+    border: 1px solid #ffffff;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.2s ease-in-out;
+}
+
+.button:hover, .button:hover>a {
+    background-color: transparent;
+    color: rgb(255, 255, 255);
+}
+
+.a {
+    color: black;
+    background-color: white;
+    text-decoration: none;
+    transition: 0.2s ease-in-out;
+}
+
+.formcontainer a:hover {
+    color: white;
+    text-decoration: none;
+}
+
+
+.formcontainer .rednotice {
+    color: rgb(255, 79, 79);
+}
+
+.formcontainer .greennotice {
+    color: rgb(103, 255, 103);
+}
+
+.formcontainer .blacknotice {
+    color: rgb(0, 0, 0);
+}

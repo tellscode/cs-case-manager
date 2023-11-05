@@ -8,10 +8,12 @@ export default function Dashboard(props) {
   console.log(props)
 
   // beim ersten bauen bekommt die variable den initial state der in den klammern ist
-  const [vari, setVari] = useState([])
+  const [authOpen, setAuthOpen] = useState(false)
 
-
-
+  const openPopup = () => {
+    setAuthOpen(authOpen === false ? true : false)
+  }
+ 
 
   return (
 
@@ -21,14 +23,15 @@ export default function Dashboard(props) {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
+      
+
       <main>
         <h1>
-          Welcome to <a href="https://nextjs.org">sich</a> on Docker Compose!
+          Welcome to <a href="https://nextjs.org">t3lls</a>!
         </h1>
 
         <p>
-          Get started by editing{' '}
-          <code>pages/index.tsx</code>
+          Get started by loging in <a onClick={openPopup}>here</a>
         </p>
 
         <div>
