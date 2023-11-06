@@ -23,7 +23,7 @@
 }
 
 .input::placeholder {
-    color: #99999941;
+    color: transparent;
     font-weight: 50;
     font-size: 12px;
 }
@@ -63,6 +63,7 @@
 .button:hover, .button:hover>a {
     background-color: transparent;
     color: rgb(255, 255, 255);
+    box-shadow: 0 0 5px 1px #ffffffbb;
 }
 
 .a {

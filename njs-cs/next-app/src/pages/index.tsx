@@ -42,14 +42,16 @@ export default function Home() {
           <p id="fade-in" className={`${styles.pfade} ${effectActive ? styles.active : ''}`}>Get started by loging in <a className={styles.a} onClick={togglePopup} >here</a></p>
         </div>
 
+        
+
         <AnimatePresence>
         {authOpen && (
           <motion.div 
             className={styles.unfocusButton} 
             onClick={togglePopup}
-            initial={{ opacity: 0, scale: 0.9, y: -200 }}
-            animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.5 } }}
-            exit={{ opacity: 0, scale: 0.9, y: -200, transition: { duration: 0.5 } }}
+            initial={{ opacity: 0, scale: 0.9, y: -100 }}
+            animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25 } }}
+            exit={{ opacity: 0, scale: 0.9, y: 100, transition: { duration: 0.25 } }}
           >
             <div className={styles.unfocusInside} onClick={e => e.stopPropagation()}>
               <PopupAuth/>
