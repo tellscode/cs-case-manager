@@ -2,22 +2,20 @@ import Head from 'next/head'
 import Image from 'next/image'
 import styles from './auth.module.css'
 
-import { useState } from 'react';
-import { useEffect } from 'react';
+import React, { useState, useEffect, createContext } from 'react';
+
 import { motion, AnimatePresence } from 'framer-motion';
 
 import LoginForm from './forms/FormLogin.tsx';
 import RegisterForm from './forms/FormRegister.tsx';
 
-export default function Home() {
-  const [username, setUsername] = useState(''); 
-  const [email, setEmail] = useState(''); 
-  const [password, setPassword] = useState(''); 
-  const [message, setMessage] = useState('');
+export default function Home({ returnLoginMessage }) {
+  
   const [form, setForm] = useState('login');
   const [switchOk, setSwitchOk] = useState(true);
 
   const [effectActive, setEffectActive] = useState(false);
+  const [messages, setMessages] = useState([]); // [{message: 'test', type: 'error'}]
 
   const toggleForm = () => {
     setSwitchOk(false);
@@ -53,7 +51,7 @@ export default function Home() {
             exit={{ opacity: 0, transition: { duration: 0.33 } }}
             onAnimationComplete={toggleSwitchOk}
           >
-            <RegisterForm />
+            <RegisterForm returnLoginMessage={returnLoginMessage}/>
             <div className={styles.tag}>
               or <a className={styles.a} onClick={toggleForm}>sign in</a> with an existing account
             </div>
@@ -71,7 +69,7 @@ export default function Home() {
             exit={{ opacity: 0, transition: { duration: 0.33 } }}
             onAnimationComplete={toggleSwitchOk}
           >
-            <LoginForm />
+            <LoginForm returnLoginMessage={returnLoginMessage}/>
             <div className={styles.tag}>
               or <a className={styles.a} onClick={toggleForm}>sign up</a> for a new account
             </div>

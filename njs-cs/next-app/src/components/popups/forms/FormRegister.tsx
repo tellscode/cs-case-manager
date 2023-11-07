@@ -4,7 +4,7 @@ import styles from './formAuth.module.css'
 
 import { useState, useEffect, useRef } from 'react';
 
-export default function Home() {
+export default function Home({ returnLoginMessage }) {
   const [username, setUsername] = useState(''); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [message, setMessage] = useState('');
 
   const handleRegister = () => {

@@ -7,6 +7,7 @@
 .container {
   position: static;
   display: flex;
+  height: 100%;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -214,4 +215,12 @@
 .visible {
   opacity: 1;
   transition: fadeIn 2s ease-in-out;
+}
+
+.infoMessage {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  margin: 10px;
+  z-index: 10000;
 }

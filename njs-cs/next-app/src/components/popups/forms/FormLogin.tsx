@@ -6,18 +6,14 @@ import styles from './formAuth.module.css'
 // npm install --save-dev @types/webpack-env
 
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 
+export default function Home({ returnLoginMessage }) {
 
-export default function Home() {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
-
-  const handleLogin = () => {
-    fullLogin()
-  }
 
   const identifierText = 'Username or eMail';
   const passwordText = 'Password';
@@ -25,7 +21,7 @@ export default function Home() {
 
   const handleSubmit = (e) => {
       e.preventDefault();
-      handleLogin();
+      fullLogin()
   }
 
 
@@ -59,23 +55,26 @@ export default function Home() {
 
   async function fullLogin() {
 
-    const rsp = await universalAPI('https://cs.t3l.ls/api/auth/getSalt', {
+    returnLoginMessage({message: "TEST"});
+
+    const rsp = await universalAPI('/api/auth/getSalt', {
       "identifier": tb_identifier.value
     })
 
     if (rsp.message == "Salt successfully obtained!") {
       var salt = rsp.salt
       message.className = "greennotice"
-      message.innerHTML = rsp.message
+      returnLoginMessage({message: rsp.message});
+      
     } else {
       message.className = "rednotice"
-      message.innerHTML = rsp.message
+      returnLoginMessage({message: rsp.message});
       return;
     }
 
     setTimeout(async function(salt) {
       var hashedAndSalted = hashPassword(tb_password.value, salt)
-      const rsp = await universalAPI('https://cs.t3l.ls/api/auth/getLoginToken', {
+      const rsp = await universalAPI('/api/auth/getLoginToken', {
         "identifier": tb_identifier.value,
         "password": hashedAndSalted
       })
@@ -83,14 +82,14 @@ export default function Home() {
       if (rsp.message == "Token successfully obtained!") {
         document.cookie = `token=${rsp.token}; expires=${rsp.expires}; path=/;}`;
         message.className = "greennotice";
-        message.innerHTML = rsp.message;
+        returnLoginMessage(rsp.message);
         setTimeout( function() {
-          message.innerHTML = "Logged in! Redirecting..."
-          window.location.href = "https://cs.t3l.ls/dashboard.html";
+          returnLoginMessage({message: "Logged in! Redirecting..."})
+          // window.location.href = "https://cs.t3l.ls/dashboard.html";
         }, 1500)
       } else {
         message.className = "rednotice";
-        message.innerHTML = rsp.message;
+        returnLoginMessage({message: rsp.message});
       }
     }, 1500, salt);
   }

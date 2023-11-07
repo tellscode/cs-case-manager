@@ -3,17 +3,15 @@ import Image from 'next/image'
 import styles from '../styles/Home.module.css'
 
 import { useState } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import PopupAuth from '../components/popups/Auth.tsx'
+import Info from '../components/popups/Info.tsx'
 
 export default function Home() {
 
-  const [authOpen, setAuthOpen] = useState(false)
-  const [isVisible, setIsVisible] = useState(false)
-  const [effectActive, setEffectActive] = useState(false);
-
+  // Fade In Effect
   useEffect(() => {
     const timeout = setTimeout(() => {
       setEffectActive(true);
@@ -21,10 +19,21 @@ export default function Home() {
     return () => clearTimeout(timeout);
   }, []);
 
+  // Popup Toggle
   const togglePopup = () => {
     setAuthOpen(authOpen === false ? true : false)
-    setIsVisible(isVisible === false ? true : false)
   }
+
+  // Popup Auto Toggle
+  const [loginMessage, setLoginMessage] = useState('')
+  const sLoginMessage = (message) => {
+    setLoginMessage(message)
+  }
+
+  const [authOpen, setAuthOpen] = useState(false)
+  const [effectActive, setEffectActive] = useState(false);
+
+  
 
   return (
     <div className={styles.container}>
@@ -42,23 +51,34 @@ export default function Home() {
           <p id="fade-in" className={`${styles.pfade} ${effectActive ? styles.active : ''}`}>Get started by loging in <a className={styles.a} onClick={togglePopup} >here</a></p>
         </div>
 
-        
-
         <AnimatePresence>
-        {authOpen && (
-          <motion.div 
-            className={styles.unfocusButton} 
-            onClick={togglePopup}
-            initial={{ opacity: 0, scale: 0.9, y: -100 }}
-            animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25 } }}
-            exit={{ opacity: 0, scale: 0.9, y: 100, transition: { duration: 0.25 } }}
-          >
-            <div className={styles.unfocusInside} onClick={e => e.stopPropagation()}>
-              <PopupAuth/>
+          {authOpen && (
+            <div>
+              <motion.div 
+                className={styles.unfocusButton} 
+                onClick={togglePopup}
+                initial={{ opacity: 0, scale: 0.9, y: -100 }}
+                animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25 } }}
+                exit={{ opacity: 0, scale: 0.9, y: 100, transition: { duration: 0.25 } }}
+              >
+                <div className={styles.unfocusInside} onClick={e => e.stopPropagation()}>
+                  <PopupAuth returnLoginMessage={sLoginMessage}/>
+                </div>
+              </motion.div>
+
+
+              <motion.div
+                className={styles.infoMessage}
+                initial={{ opacity: 0, y: -100 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.25 } }}
+                exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                >
+                <Info message={loginMessage.message} />
+              </motion.div>
             </div>
-          </motion.div>
-        )}
+          )}
         </AnimatePresence>
+        
       </main>
     </div>
   )
