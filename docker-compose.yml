@@ -47,6 +47,8 @@ services:
   api-cs:
     image: node:latest
     restart: always
+    ports:
+      - 8090:8080
     networks:
       - t3lls_gate--api_net
     volumes:

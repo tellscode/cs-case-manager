@@ -49,8 +49,8 @@ export default function Home() {
             className={styles.combined}
             key="register"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, easeInOut: "ease",  transition: { duration: 0.33 } }}
-            exit={{ opacity: 0, easeInOut: "ease",  transition: { duration: 0.33 } }}
+            animate={{ opacity: 1, transition: { duration: 0.33 } }}
+            exit={{ opacity: 0, transition: { duration: 0.33 } }}
             onAnimationComplete={toggleSwitchOk}
           >
             <RegisterForm />
@@ -67,8 +67,8 @@ export default function Home() {
             className={styles.combined}
             key="login"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, easeInOut: "ease", transition: { duration: 0.33 } }}
-            exit={{ opacity: 0, easeInOut: "ease", transition: { duration: 0.33 } }}
+            animate={{ opacity: 1, transition: { duration: 0.33 } }}
+            exit={{ opacity: 0, transition: { duration: 0.33 } }}
             onAnimationComplete={toggleSwitchOk}
           >
             <LoginForm />
