@@ -55,7 +55,6 @@ services:
       - ./api-cs/app/cs.js:/usr/src/app/cs.js
       - ./api-cs/app/package.json:/usr/src/app/package.json
       - ./api-cs/app/t3_modules/:/usr/src/app/t3_modules/
-      - ./api-cs/node_modules:/usr/src/app/node_modules
     working_dir: /usr/src/app
     command: ["sh", "-c", "npm install && node cs.js"]
     stop_grace_period: 0s

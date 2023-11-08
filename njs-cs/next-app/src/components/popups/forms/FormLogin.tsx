@@ -57,17 +57,15 @@ export default function Home({ returnLoginMessage }) {
 
     returnLoginMessage({message: "TEST"});
 
-    const rsp = await universalAPI('/api/auth/getSalt', {
+    const rsp = await universalAPI('/api/auth/test/getSalt', {
       "identifier": tb_identifier.value
     })
 
     if (rsp.message == "Salt successfully obtained!") {
       var salt = rsp.salt
-      message.className = "greennotice"
       returnLoginMessage({message: rsp.message});
       
     } else {
-      message.className = "rednotice"
       returnLoginMessage({message: rsp.message});
       return;
     }
@@ -81,7 +79,6 @@ export default function Home({ returnLoginMessage }) {
 
       if (rsp.message == "Token successfully obtained!") {
         document.cookie = `token=${rsp.token}; expires=${rsp.expires}; path=/;}`;
-        message.className = "greennotice";
         returnLoginMessage(rsp.message);
         setTimeout( function() {
           returnLoginMessage({message: "Logged in! Redirecting..."})
