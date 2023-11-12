@@ -88,9 +88,6 @@ services:
     volumes:
       - ./njs-cs/next-app/src:/app/src
       - ./njs-cs/next-app/public:/app/public
-    environment:
-      ENV_VARIABLE: ${ENV_VARIABLE}
-      NEXT_PUBLIC_ENV_VARIABLE: ${NEXT_PUBLIC_ENV_VARIABLE}
     env_file:
       - ./njs-cs/.env
     stop_grace_period: 0s

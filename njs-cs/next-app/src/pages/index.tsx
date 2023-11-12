@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { useEffect, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import PopupAuth from '../components/popups/Auth.tsx'
-import Info from '../components/popups/Info.tsx'
+import PopupAuth from '../components/popups/Auth'
+import Info from '../components/popups/Info'
 
 export default function Home() {
 
@@ -25,7 +25,7 @@ export default function Home() {
   }
 
   // Popup Auto Toggle
-  const [loginMessage, setLoginMessage] = useState('')
+  const [loginMessage, setLoginMessage] = useState({message: '', type: ''})
   const sLoginMessage = (message) => {
     setLoginMessage(message)
   }

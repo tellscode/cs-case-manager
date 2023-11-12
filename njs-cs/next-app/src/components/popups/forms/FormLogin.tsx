@@ -2,6 +2,7 @@ import Head from 'next/head'
 import Image from 'next/image'
 import styles from './formAuth.module.css'
 
+
 // This is not valid TypeScript/React code. Please run this command in your terminal:
 // npm install --save-dev @types/webpack-env
 
@@ -29,12 +30,37 @@ export default function Home({ returnLoginMessage }) {
 
   const preSelect = useRef(null)
 
+  async function tokenLogin() {
+    const rsp = await universalAPI('/api/auth/checkLoginToken', {
+      authorization: getCookie('authorization')
+    })
+
+    if (rsp.message == "You are logged in!") {
+      returnLoginMessage({message: rsp.message});
+    } else {
+      returnLoginMessage({message: rsp.message});
+    }
+  }
+
   useEffect(() => {
     preSelect.current.focus();
-    const script1 = document.createElement('script');
+
+    const script1 = document.createElement('script1') as HTMLScriptElement;
     script1.src = 'https://data.t3l.ls/node_modules/js-sha256/build/sha256.min.js';
     script1.async = true;
     document.head.appendChild(script1);
+
+    const script2 = document.createElement('script2') as HTMLScriptElement;
+    script2.src = 'https://data.t3l.ls/node_modules/js-cookie/dist/js.cookie.js';
+    script2.async = true;
+    document.head.appendChild(script2);
+    
+    console.log(document.cookie)
+
+    //console.log(hashPassword('test', 'test'))
+    tokenLogin()
+
+    
   }, []);
 
   // FUNTIONCS START
@@ -55,26 +81,22 @@ export default function Home({ returnLoginMessage }) {
 
   async function fullLogin() {
 
-    returnLoginMessage({message: "TEST"});
-
-    const rsp = await universalAPI('/api/auth/test/getSalt', {
+    const rsp = await universalAPI('/api/auth/getSalt', {
       "identifier": tb_identifier.value
     })
 
-    if (rsp.message == "Salt successfully obtained!") {
+    if (rsp.message == "LOG SUCCESS | Code: 200 | Path: /getSalt") {
       var salt = rsp.salt
-      returnLoginMessage({message: rsp.message});
-      
+      returnLoginMessage({message: rsp.usermessage});
     } else {
-      returnLoginMessage({message: rsp.message});
-      return;
+      returnLoginMessage({message: rsp.usermessage});
     }
 
     setTimeout(async function(salt) {
       var hashedAndSalted = hashPassword(tb_password.value, salt)
       const rsp = await universalAPI('/api/auth/getLoginToken', {
         "identifier": tb_identifier.value,
-        "password": hashedAndSalted
+        "hash": hashedAndSalted
       })
 
       if (rsp.message == "Token successfully obtained!") {
@@ -83,25 +105,27 @@ export default function Home({ returnLoginMessage }) {
         setTimeout( function() {
           returnLoginMessage({message: "Logged in! Redirecting..."})
           // window.location.href = "https://cs.t3l.ls/dashboard.html";
-        }, 1500)
+        }, 0)
       } else {
-        message.className = "rednotice";
-        returnLoginMessage({message: rsp.message});
+        returnLoginMessage({message: rsp.usermessage});
       }
-    }, 1500, salt);
+    }, 0, salt);
   }
 
-  function hashPassword(password, salt) {
+  function hashPassword(password: string, salt: string): string {
+    //@ts-ignore
     var hash = sha256.create();
     hash.update(salt + password);
     return hash.hex();
   }
 
-  // FUNCTIONS END
+  function getCookie(name: string): string | undefined {
+    //@ts-ignore
+    return Cookies.get(name);
+  }
 
   return (
     <form autoComplete="off" onSubmit={handleSubmit}>
-      <script src="https://data.t3l.ls/node_modules/js-sha256/build/sha256.min.js"></script>
       <div className={styles.formcontainer}>
         <p className={styles.tag}>{identifierText}</p>
         <input id="tb_identifier" className={styles.input} type="text" ref={preSelect} placeholder={`Enter ${identifierText} here`} name="identifier" value={username} onChange={(e) => setUsername(e.target.value)} required/>

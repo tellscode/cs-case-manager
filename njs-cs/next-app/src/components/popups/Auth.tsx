@@ -6,8 +6,8 @@ import React, { useState, useEffect, createContext } from 'react';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
-import LoginForm from './forms/FormLogin.tsx';
-import RegisterForm from './forms/FormRegister.tsx';
+import LoginForm from './forms/FormLogin';
+import RegisterForm from './forms/FormRegister';
 
 export default function Home({ returnLoginMessage }) {
   
