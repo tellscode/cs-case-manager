@@ -68,9 +68,6 @@ services:
       - 3000:3000
     networks:
       - t3lls_gate--app_net
-    volumes:
-      - ./njs-cs/next-app/src:/app/src
-      - ./njs-cs/next-app/public:/app/public
     env_file:
       - ./njs-cs/.env
     stop_grace_period: 0s

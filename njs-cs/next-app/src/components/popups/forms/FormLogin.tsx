@@ -31,29 +31,20 @@ export default function Home({ returnLoginMessage }) {
   const preSelect = useRef(null)
 
   async function tokenLogin() {
-    const rsp = await universalAPI('/api/auth/checkLoginToken', {
-      authorization: getCookie('authorization')
-    })
+    let rsp = await universalAPI('/api/auth/checkLoginToken', {})
 
-    if (rsp.message == "You are logged in!") {
-      returnLoginMessage({message: rsp.message});
-    } else {
-      returnLoginMessage({message: rsp.message});
+    if (rsp.usermessage == "You are logged in!") {
+      returnLoginMessage({message: rsp.usermessage});
     }
   }
 
   useEffect(() => {
     preSelect.current.focus();
 
-    const script1 = document.createElement('script1') as HTMLScriptElement;
+    const script1 = document.createElement('script') as HTMLScriptElement;
     script1.src = 'https://data.t3l.ls/node_modules/js-sha256/build/sha256.min.js';
     script1.async = true;
     document.head.appendChild(script1);
-
-    const script2 = document.createElement('script2') as HTMLScriptElement;
-    script2.src = 'https://data.t3l.ls/node_modules/js-cookie/dist/js.cookie.js';
-    script2.async = true;
-    document.head.appendChild(script2);
     
     console.log(document.cookie)
 
@@ -72,9 +63,9 @@ export default function Home({ returnLoginMessage }) {
     const response = await fetch(url, {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data)
     });
     return response.json();
   }
@@ -119,10 +110,6 @@ export default function Home({ returnLoginMessage }) {
     return hash.hex();
   }
 
-  function getCookie(name: string): string | undefined {
-    //@ts-ignore
-    return Cookies.get(name);
-  }
 
   return (
     <form autoComplete="off" onSubmit={handleSubmit}>
