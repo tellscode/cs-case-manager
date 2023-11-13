@@ -1,0 +1,55 @@
+.a {
+  text-decoration: underline;
+}
+
+.a:hover {
+  cursor: pointer;
+}
+
+.videocontainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.videocontainer video {
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.visible {
+  opacity: 1;
+  transition: fadeIn 2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.pfade {
+  opacity: 0;
+  text-align: center;
+  position: absolute;
+  bottom: 10px;
+}
+
+.pfade.active {
+  opacity: 1;
+  animation: fadeIn ease 1s;
+  animation-fill-mode: both;
+  -webkit-animation: fadeIn ease 1s;
+  -moz-animation: fadeIn ease 1s;
+  -o-animation: fadeIn ease 1s;
+  -ms-animation: fadeIn ease 1s;
+}

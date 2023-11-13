@@ -14,7 +14,6 @@ export default function Home({ returnLoginMessage }) {
   const [form, setForm] = useState('login');
   const [switchOk, setSwitchOk] = useState(true);
 
-  const [effectActive, setEffectActive] = useState(false);
   const [messages, setMessages] = useState([]); // [{message: 'test', type: 'error'}]
 
   const toggleForm = () => {
@@ -25,19 +24,6 @@ export default function Home({ returnLoginMessage }) {
   const toggleSwitchOk = () => {
     setSwitchOk(true);
   }
-
-  const handleAnimationComplete = () => {
-    console.log('Animation completed');
-    // Do something here after the animation has completed
-  }
-
-  useEffect(() => {
-    const wait = async () => {
-      await new Promise(resolve => setTimeout(resolve, 100));
-      setEffectActive(true);
-    }
-    wait();
-  }, []);
 
   return (
     <div>
@@ -51,10 +37,13 @@ export default function Home({ returnLoginMessage }) {
             exit={{ opacity: 0, transition: { duration: 0.33 } }}
             onAnimationComplete={toggleSwitchOk}
           >
-            <RegisterForm returnLoginMessage={returnLoginMessage}/>
-            <div className={styles.tag}>
-              or <a className={styles.a} onClick={toggleForm}>sign in</a> with an existing account
-            </div>
+            <h1 className={styles.h1}>
+              Register
+            </h1>
+            <RegisterForm
+              returnLoginMessage={returnLoginMessage}
+              switchObject={{tag: ["or ", "sign in", " with an existing account"], toggle: toggleForm}}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -69,10 +58,13 @@ export default function Home({ returnLoginMessage }) {
             exit={{ opacity: 0, transition: { duration: 0.33 } }}
             onAnimationComplete={toggleSwitchOk}
           >
-            <LoginForm returnLoginMessage={returnLoginMessage}/>
-            <div className={styles.tag}>
-              or <a className={styles.a} onClick={toggleForm}>sign up</a> for a new account
-            </div>
+            <h1 className={styles.h1}>
+              Login
+            </h1>
+            <LoginForm
+              returnLoginMessage={returnLoginMessage}
+              switchObject={{tag: ["or ", "sign up", " for a new account"], toggle: toggleForm}}
+            />
           </motion.div>
         )}
       </AnimatePresence>

@@ -9,7 +9,11 @@ import styles from './formAuth.module.css'
 
 import { useState, useEffect, useContext, useRef } from 'react';
 
-export default function Home({ returnLoginMessage }) {
+export default function FormLogin({returnLoginMessage, switchObject}) {
+
+  console.log("SWITCHOBJECTT")
+  console.log(returnLoginMessage)
+  console.log(switchObject)
 
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -110,11 +114,13 @@ export default function Home({ returnLoginMessage }) {
     return hash.hex();
   }
 
-
   return (
     <form autoComplete="off" onSubmit={handleSubmit}>
       <div className={styles.formcontainer}>
-        <p className={styles.tag}>{identifierText}</p>
+        <div className={styles.tagline}>
+          <p className={styles.tag}>{identifierText}</p>
+          <p className={styles.switch}>{switchObject.tag[0]}<a className={styles.a_tag} onClick={switchObject.toggle}>{switchObject.tag[1]}</a>{switchObject.tag[2]}</p>
+        </div>
         <input id="tb_identifier" className={styles.input} type="text" ref={preSelect} placeholder={`Enter ${identifierText} here`} name="identifier" value={username} onChange={(e) => setUsername(e.target.value)} required/>
         <p className={styles.tag}>{passwordText}</p>
         <input id="tb_password" className={`${styles.input} ${styles.password}`} type="password" placeholder={`Enter ${passwordText} here`} name="psw" value={password} onChange={(e) => setPassword(e.target.value)} required/>

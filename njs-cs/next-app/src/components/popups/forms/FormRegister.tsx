@@ -5,7 +5,7 @@ import styles from './formAuth.module.css'
 
 import { useState, useEffect, useRef } from 'react';
 
-export default function Home({ returnLoginMessage }) {
+export default function FormRegister({returnLoginMessage, switchObject}) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -109,12 +109,15 @@ export default function Home({ returnLoginMessage }) {
   const userText = 'Username';
   const emailText = 'eMail'
   const passwordText = 'Password';
-  const buttonText = 'Join';
+  const buttonText = 'Sign Up';
 
   return (
     <form autoComplete="off" onSubmit={handleSubmit}>
       <div className={styles.formcontainer}>
-        <p className={styles.tag}>{userText}</p>
+      <div className={styles.tagline}>
+          <p className={styles.tag}>{userText}</p>
+          <p className={styles.switch}>{switchObject.tag[0]}<a className={styles.a_tag} onClick={switchObject.toggle}>{switchObject.tag[1]}</a>{switchObject.tag[2]}</p>
+        </div>
         <input id="tb_user" className={styles.input} type="text" ref={preSelect} placeholder={`Enter ${userText} here`} name="identifier" value={username} onChange={(e) => setUsername(e.target.value)} required/>
         <p className={styles.tag}>{emailText}</p>
         <input id="tb_email" className={styles.input} type="text" placeholder={`Enter ${emailText} here`} name="identifier" value={email} onChange={(e) => setEmail(e.target.value)} required/>

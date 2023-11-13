@@ -1,39 +1,84 @@
 import Head from 'next/head'
-import Image from 'next/image'
 import styles from '../styles/Home.module.css'
 
-import { useState } from 'react';
-import { useEffect, useContext } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import Welcome from '../components/screen/Welcome'
+import Application from '../components/screen/Application'
+
 import PopupAuth from '../components/popups/Auth'
+
 import Info from '../components/popups/Info'
 
 export default function Home() {
 
-  // Fade In Effect
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setEffectActive(true);
-    }, 1500);
-    return () => clearTimeout(timeout);
-  }, []);
+  // - - - - - Application Toggle - - - - -
+  const [applicationOpen, setApplicationOpen] = useState(false)
+  const [applicationSwitchOk, setApplicationSwitchOk] = useState(true);
 
-  // Popup Toggle
-  const togglePopup = () => {
-    setAuthOpen(authOpen === false ? true : false)
+  const setAppForm = (boolean) => {
+    setApplicationSwitchOk(false);
+    setApplicationOpen(boolean)
+  };
+
+  const toggleSwitchOk = () => {
+    setApplicationSwitchOk(true);
   }
 
-  // Popup Auto Toggle
+  // - - - - - Popup Auth Toggle - - - - -
+  const [popupAuthOpen, setPopupAuthOpen] = useState(false)
+  const toggleAuthPopup = () => {
+    setPopupAuthOpen(popupAuthOpen === false ? true : false)
+  }
+
   const [loginMessage, setLoginMessage] = useState({message: '', type: ''})
   const sLoginMessage = (message) => {
     setLoginMessage(message)
   }
 
-  const [authOpen, setAuthOpen] = useState(false)
-  const [effectActive, setEffectActive] = useState(false);
+  // - - - - - Token Login - - - - -
 
-  
+  async function universalAPI(url, data) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    });
+    return response.json();
+  }
+
+  async function tokenLogin() {
+    let rsp = await universalAPI('/api/auth/checkLoginToken', {})
+
+    if (rsp.usermessage == "You are logged in!") {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  // - - - - - useEffect - - - - -
+  useEffect(() => {
+    (async () => {
+      if (await tokenLogin()) {
+        setTimeout(() => {
+          setAppForm(true)
+        }, 2000);
+      }
+    })()
+  }, [])
+
+  useEffect(() => {
+    if (loginMessage.message == "You are logged in!") {
+      setTimeout(() => {
+        toggleAuthPopup()
+        setAppForm(true)
+      }, 1250);
+    }
+  }, [loginMessage])
 
   return (
     <div className={styles.container}>
@@ -43,20 +88,44 @@ export default function Home() {
       </Head>
 
       <main className={styles.body}>
-        <div className={styles.videocontainer}>
-          <video muted autoPlay playsInline>
-              <source src="https://data.t3l.ls/media/LogoMove2s.mp4" type="video/mp4"></source>
-              <p>Your browser doesn't support HTML5 video. Here is a <a href="https://data.t3l.ls/media/t3lls.mp4">link to the video</a> instead.</p>
-          </video>
-          <p id="fade-in" className={`${styles.pfade} ${effectActive ? styles.active : ''}`}>Get started by loging in <a className={styles.a} onClick={togglePopup} >here</a></p>
-        </div>
+
+        {console.log("THERE WE GO")}
+        {console.log(applicationSwitchOk)}
+        {console.log(applicationOpen)}
+        <AnimatePresence>
+          {applicationSwitchOk && !applicationOpen && (
+            <motion.div
+              key="welcome"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.33 } }}
+              exit={{ opacity: 0, transition: { duration: 0.33 } }}
+              onAnimationComplete={toggleSwitchOk}
+            >
+              <Welcome toggleAuthPopup={toggleAuthPopup}/>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
-          {authOpen && (
+          {applicationSwitchOk && applicationOpen && (
+            <motion.div
+              key="application"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.33 } }}
+              exit={{ opacity: 0, transition: { duration: 0.33 } }}
+              onAnimationComplete={toggleSwitchOk}
+            >
+              <Application/>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      
+        <AnimatePresence>
+          {popupAuthOpen && (
             <div>
               <motion.div 
                 className={styles.unfocusButton} 
-                onClick={togglePopup}
+                onClick={toggleAuthPopup}
                 initial={{ opacity: 0, scale: 0.9, y: -100 }}
                 animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25 } }}
                 exit={{ opacity: 0, scale: 0.9, y: 100, transition: { duration: 0.25 } }}
@@ -65,7 +134,6 @@ export default function Home() {
                   <PopupAuth returnLoginMessage={sLoginMessage}/>
                 </div>
               </motion.div>
-
 
               <motion.div
                 className={styles.infoMessage}
