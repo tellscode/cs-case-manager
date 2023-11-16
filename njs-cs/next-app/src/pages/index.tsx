@@ -88,65 +88,65 @@ export default function Home() {
       </Head>
 
       <main className={styles.body}>
-
-        {console.log("THERE WE GO")}
-        {console.log(applicationSwitchOk)}
-        {console.log(applicationOpen)}
-        <AnimatePresence>
-          {applicationSwitchOk && !applicationOpen && (
-            <motion.div
-              key="welcome"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.33 } }}
-              exit={{ opacity: 0, transition: { duration: 0.33 } }}
-              onAnimationComplete={toggleSwitchOk}
-            >
-              <Welcome toggleAuthPopup={toggleAuthPopup}/>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {applicationSwitchOk && applicationOpen && (
-            <motion.div
-              key="application"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.33 } }}
-              exit={{ opacity: 0, transition: { duration: 0.33 } }}
-              onAnimationComplete={toggleSwitchOk}
-            >
-              <Application/>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      
-        <AnimatePresence>
-          {popupAuthOpen && (
-            <div>
-              <motion.div 
-                className={styles.unfocusButton} 
-                onClick={toggleAuthPopup}
-                initial={{ opacity: 0, scale: 0.9, y: -100 }}
-                animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25 } }}
-                exit={{ opacity: 0, scale: 0.9, y: 100, transition: { duration: 0.25 } }}
-              >
-                <div className={styles.unfocusInside} onClick={e => e.stopPropagation()}>
-                  <PopupAuth returnLoginMessage={sLoginMessage}/>
-                </div>
-              </motion.div>
-
+        <div>
+          {console.log("THERE WE GO")}
+          {console.log(applicationSwitchOk)}
+          {console.log(applicationOpen)}
+          <AnimatePresence>
+            {applicationSwitchOk && !applicationOpen && (
               <motion.div
-                className={styles.infoMessage}
-                initial={{ opacity: 0, y: -100 }}
-                animate={{ opacity: 1, y: 0, transition: { duration: 0.25 } }}
-                exit={{ opacity: 0, transition: { duration: 0.25 } }}
-                >
-                <Info message={loginMessage.message} />
+                key="welcome"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.33 } }}
+                exit={{ opacity: 0, transition: { duration: 0.33 } }}
+                onAnimationComplete={toggleSwitchOk}
+              >
+                <Welcome toggleAuthPopup={toggleAuthPopup}/>
               </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {applicationSwitchOk && applicationOpen && (
+              <motion.div
+                key="application"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.33 } }}
+                exit={{ opacity: 0, transition: { duration: 0.33 } }}
+                onAnimationComplete={toggleSwitchOk}
+              >
+                <Application/>
+              </motion.div>
+            )}
+          </AnimatePresence>
         
+          <AnimatePresence>
+            {popupAuthOpen && (
+              <div>
+                <motion.div 
+                  className={styles.unfocusButton} 
+                  onClick={toggleAuthPopup}
+                  initial={{ opacity: 0, scale: 0.9, y: -100 }}
+                  animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.25 } }}
+                  exit={{ opacity: 0, scale: 0.9, y: 100, transition: { duration: 0.25 } }}
+                >
+                  <div className={styles.unfocusInside} onClick={e => e.stopPropagation()}>
+                    <PopupAuth returnLoginMessage={sLoginMessage}/>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  className={styles.infoMessage}
+                  initial={{ opacity: 0, y: -100 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.25 } }}
+                  exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                  >
+                  <Info message={loginMessage.message} />
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
     </div>
   )
