@@ -1,0 +1,10 @@
+.value {
+    font-size: 3rem;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.tag {
+    font-size: 2rem;
+}

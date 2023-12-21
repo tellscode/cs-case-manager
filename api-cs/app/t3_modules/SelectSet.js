@@ -59,19 +59,30 @@ t3SSetR.post('/getData', t3Token.verifyToken, (req, res) => {
 // Header:  token (needs update)
 // Body:    name  (needs update)
 t3SSetR.post('/getDataTokenless', (req, res) => {
-    let tmp = []
-    for (const d of req.body["data"]) {
-        try {
-            tmp.push(t3Utility.executeSQL({"username": "manual", "password": "manual13tell"}, selectSets[req.body["name"]].query(d)))
+    if (req.headers.auth) {
+        let tmp = []
+        let errorSent = false; // Flag variable to track if error response has been sent
+        console.log(req.headers.userdata)
+        for (const d of req.body.wednesdayDates) {
+            try {
+                tmp.push(t3Utility.executeSQL({"username": "manual", "password": "manual13tell"}, selectSets[req.headers.userdata.name].query(d)))
+            }
+            catch (err) {
+                if (!errorSent) {
+                    res.json({"name": "error", "error": `no Set with name '${req.headers.name}'`})
+                    errorSent = true; // Set the flag to true after sending the error response
+                }
+            }
         }
-        catch (err) {
-            res.json({"name": "error", "error": `no Set with name '${req.body["name"]}'`})
-        }
+        Promise.all(tmp)
+            .then(responses => {
+                if (!errorSent) {
+                    res.json(Object.values(responses))
+                }
+            })
+    } else {
+        res.json({"name": "error", "error": `no auth`})
     }
-    Promise.all(tmp)
-        .then(responses => {
-            res.json(Object.values(responses))
-        })
 });
 
 
@@ -124,12 +135,4 @@ selectSets["lastWattage"] = new SelectSet({
               WHERE time >= now() - interval '1 minute'
               ORDER BY time DESC
               LIMIT 1;`
-})
-
-selectSets["lvl_xp_select_wNick"] = new SelectSet({
-    "query": `SELECT xp_state.* FROM xp_state JOIN account ON xp_state.account_id = account.id WHERE account.nick = '~1~' ORDER BY xp_state.time DESC LIMIT 1;`
-})
-
-selectSets["all_nicks_select"] = new SelectSet({
-    "query": `SELECT account.nick FROM account`
 })

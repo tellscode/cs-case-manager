@@ -3,7 +3,7 @@
     flex-direction: column;
     margin: 0px;
     padding: 0px;
-    gap: 4px;
+    gap: 6px;
 }
 
 .combined-1st {
@@ -11,26 +11,22 @@
     flex-direction: row;
     margin: 0px;
     padding: 0px;
-    gap: 10px;
+    gap: 15px;
 }
 
 .h1 {
-    color: rgb(255, 255, 255);
+    color: var(--primary);
     text-align: left;
     margin: 0px;
     font-weight: 600;
-    font-size: 24px;
+    font-size: 4.5rem;
     width: 100%;
 }
 
 .a {
-    color: white;
-    text-decoration: underline;
     transition: 0.2s ease-in-out;
 }
 
 .a:hover {
-    color: white;
-    text-decoration: underline;
     cursor: pointer;
 }

@@ -1,5 +1,3 @@
-import Head from 'next/head'
-import Image from 'next/image'
 import styles from './auth.module.css'
 
 import React, { useState, useEffect, createContext } from 'react';
@@ -9,18 +7,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import LoginForm from './forms/FormLogin';
 import RegisterForm from './forms/FormRegister';
 
-export default function Home({ returnLoginMessage }) {
+export default function Auth({ rLoginMessage }) {
   
   const [form, setForm] = useState('login');
   const [switchOk, setSwitchOk] = useState(true);
 
-  const [messages, setMessages] = useState([]); // [{message: 'test', type: 'error'}]
-
+  // switch between login and register form
   const toggleForm = () => {
     setSwitchOk(false);
     setForm(form === 'login' ? 'register' : 'login');
+    rLoginMessage({message: '', type: ''})
   };
 
+  // mark switch as ok after animation
   const toggleSwitchOk = () => {
     setSwitchOk(true);
   }
@@ -41,7 +40,7 @@ export default function Home({ returnLoginMessage }) {
               Register
             </h1>
             <RegisterForm
-              returnLoginMessage={returnLoginMessage}
+              rLoginMessage={rLoginMessage}
               switchObject={{tag: ["or ", "sign in", " with an existing account"], toggle: toggleForm}}
             />
           </motion.div>
@@ -62,7 +61,7 @@ export default function Home({ returnLoginMessage }) {
               Login
             </h1>
             <LoginForm
-              returnLoginMessage={returnLoginMessage}
+              rLoginMessage={rLoginMessage}
               switchObject={{tag: ["or ", "sign up", " for a new account"], toggle: toggleForm}}
             />
           </motion.div>

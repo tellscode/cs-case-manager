@@ -1,19 +1,12 @@
-import Head from 'next/head'
-import styles from '../styles/Home.module.css'
+import styles from '../../../styles/Home.module.css'
 
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-
-import Welcome from '../components/screen/Welcome'
-import Application from '../components/screen/Application'
-
-import PopupAuth from '../components/popups/Auth'
-
-import Info from '../components/popups/Info'
+import Row from './Row';
 
 export default function Table() {
 
   const [formattedDate, setFormattedDate] = useState(getLastWednesday());
+  const [selectedDate, setSelectedDate] = useState(getLastWednesday());
   const [data, setData] = useState([]);
   const [update, setUpdate] = useState(false);
 
@@ -39,23 +32,32 @@ export default function Table() {
   }
 
   // - - - - - Test - - - - -
-  async function getNewData(data) {
-    const response = await fetch('https://cs.t3l.ls/API/cs/t3SSet/getDataTokenless', {
+  async function getNewData(_temps) {
+    try {
+      const response = await fetch('/api/cs/data/byOwner', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
-    });
-    return response.json();
+        body: JSON.stringify({wednesdayDates: [_temps]})
+      });
+      const rsp = await response.json();
+      if (rsp.error == false) {
+        setData(rsp.data)
+      }
+    } catch {
+      console.log("Error: Data obtain failed.")
+    }
   }
 
-  const GAMEMODES = [["wingman", 135], ["short_comp", 270], ["premier", 450], ["comp", 480]]
+  const GAMEMODES = [["wingman", 135], ["comp", 390], ["premier", 480]]
   const BOOST_LEVELS = [[4500, 4], [7500, 2], [11200, 1], [999999, 0.175]];
   const XP_FOR_ONE_LEVEL = 5000;
 
   function recalculate(data) {
-      data.forEach((row) => {
+    try {
+      for (const date in data) {
+        for (const row of Object.values(data[date])) {
           let tmp1 = (row["level"] - row["wed_level"] + 40) % 40 * 5000
           let dif = row["xp"] - row["wed_xp"]
           let tmp2 = (dif + 5000) % 5000
@@ -69,30 +71,32 @@ export default function Table() {
           delete row["friendcode_steam"]
           delete row["friendcode_cs"]
           delete row["rating"]
-
-          row["id"] = row["total_xp"] > row["xp"] ? "📦" : "🕒"
+  
+          //row["id"] = row["total_xp"] > row["xp"] ? "📦" : "🕒"
           
-          tmp = row["id"] == "🕒" ? XP_FOR_ONE_LEVEL : 0
+          //var tmp = row["id"] == "🕒" ? XP_FOR_ONE_LEVEL : 0
           row["raw_to_lvl"] = rawTo(4999, row["xp"], row["total_xp"])
           row["raw_to_case"] = rawTo(4999 + tmp, row["xp"], row["total_xp"])
           
           
-          row["W SC P LC"] = ""
+          row["WCP"] = ""
           for (const [gamemode, maxXP] of GAMEMODES) {
-              row["W SC P LC"] += row["raw_to_case"] >= maxXP ? "✅" : "❌"
+              row["W  C  P"] += row["raw_to_case"] >= maxXP ? "✅" : "❌"
           }
-
+  
           row["dm lvl"] = row["raw_to_lvl"] * 5
           row["dm case"] = row["raw_to_case"] * 5
-
-      });
+        };
+      }
+    } catch {
+      console.log("Error: No data found.")
+    }
   }
 
   function rawTo(goal, current, weekly) {
       let raw = 0;
       let distance = goal - current
       distance += distance < 0 ? XP_FOR_ONE_LEVEL : 0
-      console.log(distance)
 
       for (const [boostAvailable, boostFactor] of BOOST_LEVELS) {
           if (boostAvailable - weekly >= distance) {
@@ -108,19 +112,64 @@ export default function Table() {
       return raw;
   }
 
+  // - - - - - Test - - - - -
+
+  // funcctions
+
+  // function listWidthCalc(list, minus) {
+  //   let total = 0
+  //   for (const name of list) {
+  //     total += custom[name][1]
+  //   }
+  //   return total
+  // }
 
   // - - - - - Get User Info - - - - -
 
+  function remToPx() {
+    return parseFloat(getComputedStyle(document.documentElement).fontSize)
+  };
+
+  // Handling window resize
+  useEffect(() => {
+    const handleResize = () => {
+      // anything
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // - - - - - Get User Info - - - - -
   
+  useEffect(() => {
+    updateLastWednesday();
+    const interval = setInterval(async () => {
+      getNewData(formattedDate)
+    }, 2000);
+
+    return () => {
+        clearInterval(interval);
+    };
+  });
+
+  useEffect(() => {
+    recalculate(data);
+    }, [data]);
 
   useEffect(() => {
     updateLastWednesday();
-
+    getNewData(formattedDate);
   }, [update]);
 
+  const list = [["id", "nick", "time", "level", "xp"], ["link", "owner", "friendcode_cs", "friendcode_steam"], ["nick", "WCP", "dm_lvl", "dm_case", "rating"]]
+
   return (
-    <div className={styles.container}>
-      
+    <div>
+      { data[selectedDate] ? data[selectedDate].map(row => <div key={row.id}><Row rowData={row} showList={list} /></div>) : null }
     </div>
   )
 }

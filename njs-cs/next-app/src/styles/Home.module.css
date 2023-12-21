@@ -1,15 +1,10 @@
-@import url('https://fonts.googleapis.com/css?family=Mohave&display=swap');
-
 .html {
   margin: 0;
+  background-color: var(--secondary);
 }
 
 .container {
   position: static;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
 }
 
 .main {
@@ -142,27 +137,33 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999;
+  z-index: 90;
   opacity: 0;
 }
 
 .unfocusInside {
   width: 100%;
-  max-width: 300px;
-  background-color: #000000dd;
-  box-shadow: 0 0 180px 300px #000000dd;
+  max-width: 450px;
+  background-color: var(--secondary-transparent);
+  box-shadow: 0 0 180px 300px var(--secondary-transparent);
+}
+
+.unfocusInside2 {
+  width: 100%;
+  max-width: 600px;
+  background-color: var(--secondary-transparent);
+  box-shadow: 0 0 180px 300px var(--secondary-transparent);
 }
 
 .body {
-  background-color: black;
-  color: white;
-  font-family: 'Mohave', sans-serif;
+  background-color: var(--yellow);
+  color: var(--blue);
 }
 
 .infoMessage {
   position: absolute;
-  top: 0px;
+  bottom: 0px;
   right: 0px;
   margin: 10px;
-  z-index: 10000;
+  z-index: 100;
 }

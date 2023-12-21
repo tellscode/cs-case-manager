@@ -2,7 +2,10 @@ import styles from './application.module.css'
 
 import React, { useState, useEffect} from 'react';
 
-export default function Application({ }) {
+import Table from '../elements/table/Table';
+import Logout from '../popups/forms/Logout';
+
+export default function Application({ login, rLogin }) {
 
   const [effectActive, setEffectActive] = useState(false);
 
@@ -16,7 +19,8 @@ export default function Application({ }) {
 
   return (
     <div className={styles.app}>
-      You are logged in!<br></br><br></br>You're in the App.
-    </div> 
+      <Table/>
+      <Logout login={login} rLogin={rLogin}/>
+    </div>
   );
 }

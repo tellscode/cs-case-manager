@@ -11,7 +11,7 @@ networks:
   t3lls_gate--adminer_net:
     external: true
 
-  njs-cs--db-cs_net:
+  api-cs--db-cs_net:
     driver: bridge
 
   db-cs--adminer_net:
@@ -25,7 +25,7 @@ services:
     ports:
       - 5433:5432
     networks:
-      - njs-cs--db-cs_net
+      - api-cs--db-cs_net
       - db-cs--adminer_net
     volumes:
       - ./db-cs/data:/var/lib/postgresql/data
@@ -51,10 +51,12 @@ services:
       - 8090:8080
     networks:
       - t3lls_gate--api_net
+      - api-cs--db-cs_net
     volumes:
       - ./api-cs/app/cs.js:/usr/src/app/cs.js
       - ./api-cs/app/package.json:/usr/src/app/package.json
       - ./api-cs/app/t3_modules/:/usr/src/app/t3_modules/
+      - ../t3lls/api-auth/app/t3_modules/utilFunctions.js:/usr/src/app/t3_modules/utilFunctions.js
     working_dir: /usr/src/app
     command: ["sh", "-c", "npm install && node cs.js"]
     stop_grace_period: 0s

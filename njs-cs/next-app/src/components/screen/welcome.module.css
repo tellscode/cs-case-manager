@@ -1,5 +1,6 @@
 .a {
   text-decoration: underline;
+  font-size: 3rem;
 }
 
 .a:hover {
@@ -19,37 +20,32 @@
   height: 100%;
 }
 
-.hidden {
-  opacity: 0;
-}
-
-.visible {
-  opacity: 1;
-  transition: fadeIn 2s ease-in-out;
-}
-
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.pfade {
-  opacity: 0;
-  text-align: center;
+.footer {
   position: absolute;
-  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  bottom: 1rem;
 }
 
-.pfade.active {
-  opacity: 1;
+.fade_bot, .fade_bot2 {
+  margin: 0px;
+  word-wrap: break-word;
   animation: fadeIn ease 1s;
-  animation-fill-mode: both;
   -webkit-animation: fadeIn ease 1s;
   -moz-animation: fadeIn ease 1s;
   -o-animation: fadeIn ease 1s;
   -ms-animation: fadeIn ease 1s;
+  text-align: center;
+}
+
+.fade_bot {
+  font-size: 3rem;
+}
+
+.fade_bot2 {
+  color: #ffffff66;
+  font-size: 2.5rem;
 }
