@@ -22,7 +22,7 @@ export const t3DataRouter = express.Router()
 // Header:  authorization
 // Body:    wednesdayDate
 
-t3DataRouter.post('/byOwner', async (req, res) => {
+t3DataRouter.post('/update', async (req, res) => {
     try {
         if (req.headers.auth) {
             let data = {}
@@ -31,6 +31,18 @@ t3DataRouter.post('/byOwner', async (req, res) => {
                 data[date] = util.returnOrExit(req.path, rspData, {}, 1, 500, "No Data", ["rows"])
             }
             util.returnOrExit(req.path, {error: false, msg: "Data obtained"}, {data}, 0, 200, "Data obtained", [])
+
+        } else {
+            util.returnOrExit(req.path, {error: true, msg: "No Authorization"}, {}, 4, 403, "No Authorization", [])
+        }
+    } catch (err) {
+        util.catchExit(res, req.path, err, {})
+    }
+})
+
+t3DataRouter.post('/sendXPstate', async (req, res) => {
+    try {
+        if (req.headers.auth) {
 
         } else {
             util.returnOrExit(req.path, {error: true, msg: "No Authorization"}, {}, 4, 403, "No Authorization", [])

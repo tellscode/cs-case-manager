@@ -1,6 +1,7 @@
 import styles from '../../../styles/Home.module.css'
 
 import { useEffect, useState } from 'react';
+
 import Row from './Row';
 
 export default function Table() {
@@ -8,6 +9,9 @@ export default function Table() {
   const [formattedDate, setFormattedDate] = useState(getLastWednesday());
   const [selectedDate, setSelectedDate] = useState(getLastWednesday());
   const [data, setData] = useState([]);
+  const [cleanData, setCleanData] = useState([]);
+  const [rem, setRem] = useState(getRemToPx());
+  const [list, setList] = useState([["id", "nick", "time", "level", "xp"], ["link", "user_uuid", "friendcode_cs", "friendcode_steam"], ["nick", "WCP", "dm_lvl", "dm_case", "rating"]]);
   const [update, setUpdate] = useState(false);
 
   // - - - - - Get the date of the last Wednesday - - - - -
@@ -34,7 +38,7 @@ export default function Table() {
   // - - - - - Test - - - - -
   async function getNewData(_temps) {
     try {
-      const response = await fetch('/api/cs/data/byOwner', {
+      const response = await fetch('/api/cs/data/update', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -65,29 +69,25 @@ export default function Table() {
               tmp2 -= 5000
           }
           row["total_xp"] = tmp1 + tmp2
-          delete row["wed_level"]
-          delete row["wed_xp"]
-          delete row["link"]
-          delete row["friendcode_steam"]
-          delete row["friendcode_cs"]
-          delete row["rating"]
-  
-          //row["id"] = row["total_xp"] > row["xp"] ? "📦" : "🕒"
           
-          //var tmp = row["id"] == "🕒" ? XP_FOR_ONE_LEVEL : 0
+          row["last_time"] = "5min ago";
+  
+          row["drop"] = row["total_xp"] > row["xp"] ? "📦" : "🕒"
+          
+          var tmp = row["id"] == "🕒" ? XP_FOR_ONE_LEVEL : 0
+          
           row["raw_to_lvl"] = rawTo(4999, row["xp"], row["total_xp"])
           row["raw_to_case"] = rawTo(4999 + tmp, row["xp"], row["total_xp"])
           
-          
-          row["WCP"] = ""
           for (const [gamemode, maxXP] of GAMEMODES) {
-              row["W  C  P"] += row["raw_to_case"] >= maxXP ? "✅" : "❌"
+              row[gamemode] = row["raw_to_case"] >= maxXP ? "✅" : "❌"
           }
   
-          row["dm lvl"] = row["raw_to_lvl"] * 5
-          row["dm case"] = row["raw_to_case"] * 5
+          row["dm_lvl"] = row["raw_to_lvl"] * 5
+          row["dm_case"] = row["raw_to_case"] * 5
         };
       }
+      return data
     } catch {
       console.log("Error: No data found.")
     }
@@ -126,14 +126,30 @@ export default function Table() {
 
   // - - - - - Get User Info - - - - -
 
-  function remToPx() {
+  function getRemToPx() {
     return parseFloat(getComputedStyle(document.documentElement).fontSize)
   };
+
+  function getCustomList() {
+    const screenWidth = Math.floor((window.innerWidth - (3 * rem)) / rem);
+    let tmpList = [[]];
+    let counter = 0;
+    for (const [key, array] of Object.entries(cellConfig)) { 
+      if (calculateWidth(tmpList[counter], cellConfig) + (tmpList[counter].length * 3) + Number(array[1]) < screenWidth) {
+        tmpList[counter].push(key);
+      } else {
+        counter += 1;
+        tmpList.push([]);
+        tmpList[counter].push(key);
+      }
+    }
+    setList(tmpList);
+  }
 
   // Handling window resize
   useEffect(() => {
     const handleResize = () => {
-      // anything
+      getCustomList();
     };
 
     window.addEventListener('resize', handleResize);
@@ -142,6 +158,14 @@ export default function Table() {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  function calculateWidth(list, listConfig) {
+    let width = 0
+    for (const name of list) {
+      width += listConfig[name][1]
+    }
+    return width
+  }
 
   // - - - - - Get User Info - - - - -
   
@@ -157,19 +181,49 @@ export default function Table() {
   });
 
   useEffect(() => {
-    recalculate(data);
+    setCleanData(recalculate(data));
     }, [data]);
 
   useEffect(() => {
     updateLastWednesday();
+    getCustomList();
     getNewData(formattedDate);
+    getRemToPx();
   }, [update]);
 
-  const list = [["id", "nick", "time", "level", "xp"], ["link", "owner", "friendcode_cs", "friendcode_steam"], ["nick", "WCP", "dm_lvl", "dm_case", "rating"]]
+  //const list = [["id", "nick", "time", "level", "xp"], ["link", "user_uuid", "friendcode_cs", "friendcode_steam"], ["nick", "WCP", "dm_lvl", "dm_case", "rating"]]
+
+  ["id", "nick", "time", "level", "xp", "link", "user_uuid", "friendcode_cs", "friendcode_steam", "WCP", "dm_lvl", "dm_case", "rating"]
+
+  // [0 - name, 1 - width in rem, 2 - priority]
+  const cellConfig = {
+    id: ["ID", 10, 2],
+    nick: ["Dislay Name", 20, 0],
+    last_time: ["Last Update", 13, 0],
+    time: ["Timestamp", 32, 3],
+    friendcode_cs: ["CS Friend Code", 16],
+    friendcode_steam: ["Steam Friend Code", 16],
+    wingman: ["Wingman", 8, 1],
+    comp: ["Comp", 8, 1],
+    premier: ["Premier", 8, 1],
+    level: ["Level", 7, 1],
+    xp: ["XP", 7, 1],
+    total_xp: ["Total XP", 7, 1],
+    raw_to_case: ["Raw to Case", 10, 3],
+    raw_to_lvl: ["Raw to Level", 10, 3],
+    dm_case: ["DM Case", 8, 2],
+    dm_lvl: ["DM Level", 8, 2],
+    link: ["Steam Profile", 50, 4],
+    user_uuid: ["Owning User UUID", 50, 4],
+    rating: ["Rating", 8, 2],
+    wed_level: ["Wed Level", 10, 5],
+    wed_xp: ["Wed XP", 10, 5],
+    drop: ["Drop", 7, 1],
+  };
 
   return (
     <div>
-      { data[selectedDate] ? data[selectedDate].map(row => <div key={row.id}><Row rowData={row} showList={list} /></div>) : null }
+      { cleanData[selectedDate] ? cleanData[selectedDate].map(row => <div key={row.id}><Row rowData={row} showList={list} cellConfig={cellConfig} /></div>) : null }
     </div>
   )
 }

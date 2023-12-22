@@ -33,6 +33,7 @@ services:
       POSTGRES_USER: manual
       POSTGRES_PASSWORD: manual13tell
       POSTGRES_DB: cs
+    command: ["-c", "shared_preload_libraries=uuid-ossp"]
 
   db-cs-adminer:
     container_name: cs_case_manager-db-cs-adminer

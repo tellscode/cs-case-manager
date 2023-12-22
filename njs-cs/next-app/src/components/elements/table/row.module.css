@@ -1,10 +1,10 @@
 .oversize_container {
     font-size: 3rem;
-    width: 90vw;
+    width: 97vw;
     border: 1px solid white;
     display: flex;
     flex-direction: column;
-    margin: 20px;
+    margin: 1.5rem;
 }
 
 .bar_container {
@@ -14,10 +14,10 @@
 }
 
 .item {
-    margin: 10px;
+    margin: 1rem;
 }
 
 .icon {
-    margin: 10px;
+    margin: 1rem;
     width: 2rem;
 }
