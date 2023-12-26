@@ -9,8 +9,18 @@
 
 .bar_container {
     display: flex;
+    z-index: 9;
     flex-direction: row;
     justify-content: space-between;
+}
+
+.bar_container_background {
+    background-color: #000000;
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
 }
 
 .item {

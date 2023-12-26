@@ -46,10 +46,20 @@ export async function getData(date, uuid) {
         [date, uuid])
 }
 
-// selectSets["lvl_xp_select_wNick"] = new SelectSet({
-//     "query": `SELECT xp_state.* FROM xp_state JOIN account ON xp_state.account_uuid = account.id WHERE account.nick = '~1~' ORDER BY xp_state.time DESC LIMIT 1;`
-// })
+export async function getXPstate(account_uuid) {
+    return await util.execuBuildSQL(dbHeader, pgValues,
+        `SELECT xp_state.* FROM xp_state WHERE xp_state.account_uuid = ? ORDER BY xp_state.time DESC LIMIT 1;`,
+        [account_uuid])
+}
 
-// selectSets["all_nicks_select"] = new SelectSet({
-//     "query": `SELECT account.nick FROM account`
-// })
+export async function actionInsertXPstate(account_uuid, level, xp, rating) {
+    return await util.execuBuildSQL(dbHeader, pgValues,
+        `INSERT INTO xp_state (account_uuid, level, xp, rating) VALUES (?, ?, ?, ?);`,
+        [account_uuid, level, xp, rating])
+}
+
+export async function getAccountData(user_uuid) {
+    return await util.execuBuildSQL(dbHeader, pgValues,
+        `SELECT nick, uuid FROM account WHERE user_uuid = ?;`,
+        [user_uuid])
+}

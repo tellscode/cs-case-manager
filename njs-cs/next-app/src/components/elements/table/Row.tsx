@@ -2,6 +2,8 @@ import styles from './row.module.css'
 
 import { useState, useEffect } from 'react';
 
+import { motion, AnimatePresence } from 'framer-motion';
+
 import Cell from './Cell';
 
 export default function Row({rowData, showList, cellConfig}) {
@@ -22,8 +24,8 @@ export default function Row({rowData, showList, cellConfig}) {
   // -- RENDERING STUFF
 
   return (
-    <div className={styles.oversize_container}>
-      <div className={styles.bar_container} onClick={handleClick}>
+    <div className={styles.oversize_container} onClick={handleClick}>
+      <div className={styles.bar_container_background}>
         { 
           showList[0].map(name => <div key={name} className={styles.item}>
             <Cell tag={cellConfig[name][0]} value={rowData[name]} width={cellConfig[name][1]}/>  
@@ -31,21 +33,28 @@ export default function Row({rowData, showList, cellConfig}) {
         }
         <img className={styles.icon} src={srcPaths[expandPath]}></img>
       </div>
-      {
-        expandPath === "contract" ? (
+      <AnimatePresence>
+        {expandPath === "contract" ? (
           <>
             {showList.slice(1).map((subList, index) => (
-              <div key={index} className={styles.bar_container}>
+              <motion.div key={index} className={styles.bar_container}
+                initial={{ height: 0 , opacity: 0, y: -100}}
+                animate={{ height: "auto", opacity: 1 , y: 0}}
+                exit={{ height: 0, opacity: 0 , y: -100}}
+                transition={{ duration: 0.25 }}
+              >
                 {
                   subList.map(name => <div key={name} className={styles.item}>
+                      
                     <Cell tag={cellConfig[name][0]} value={rowData[name]} width={cellConfig[name][1]}/>
+
                   </div>)
                 }
-              </div>
+              </motion.div>
             ))}
           </>
-        ) : null
-      }
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
