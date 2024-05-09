@@ -63,3 +63,9 @@ export async function getAccountData(user_uuid) {
         `SELECT nick, uuid FROM account WHERE user_uuid = ?;`,
         [user_uuid])
 }
+
+export async function getNameList(user_uuid) {
+    return await util.execuBuildSQL(dbHeader, pgValues,
+        `SELECT nick FROM account WHERE user_uuid = ?;`,
+        [user_uuid])
+}

@@ -20,7 +20,9 @@ export default function Application({ login, rLogin }) {
   return (
     <div className={styles.app}>
       <Table/>
-      <Logout login={login} rLogin={rLogin}/>
+      <div className={styles.table}>
+        <Logout login={login} rLogin={rLogin}/>
+      </div>
     </div>
   );
 }

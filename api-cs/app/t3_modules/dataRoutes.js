@@ -40,6 +40,19 @@ t3DataRouter.post('/update', async (req, res) => {
     }
 })
 
+t3DataRouter.post('/getNameList', async (req, res) => {
+    try {
+        if (req.headers.auth) {
+            const rspData = await func.getNameList(req.headers.userdata.uuid)
+            util.returnOrExit(req.path, {error: false, msg: "Data obtained"}, {rspData}, 0, 200, "Data obtained", ["rows"])
+        } else {
+            util.returnOrExit(req.path, {error: true, msg: "No Authorization"}, {}, 4, 403, "No Authorization", [])
+        }
+    } catch (err) {
+        util.catchExit(res, req.path, err, {})
+    }
+})
+
 t3DataRouter.post('/sendXPstate', async (req, res) => {
     try {
         if (req.headers.auth) {

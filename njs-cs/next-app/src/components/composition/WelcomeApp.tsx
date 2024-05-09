@@ -8,14 +8,21 @@ import Application from '../screen/Application'
 
 export default function WelcomeApp({ authPopup, rAuthPopup, loginMessage, rCookieMessage }) {
 
+  // const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  const buildupPath = "https://data.t3l.ls/media/LogoMove2s.mp4"
+  const dropPath = "https://data.t3l.ls/media/t3llsdrop2s.mp4"
+
   const [login, setLogin] = useState(false)       // if user is logged in
   const [app, setApp] = useState(false)           // if app (or welcome screen) is open
   const [appDone, setAppDone] = useState(true);   // if animation is done
+  const [vidPath, setVidPath] = useState(buildupPath);     // path to video
 
   // close the app if user logs out
   useEffect(() => {
     if (login == false) {
       setApp(false);
+      setVidPath(buildupPath);
     }
   }, [login]);
 
@@ -37,30 +44,35 @@ export default function WelcomeApp({ authPopup, rAuthPopup, loginMessage, rCooki
     return response.json();
   }
 
-  // - - - - - auto toggle, login with token - - - - -
+  // - - - - - auto toggle, login with TOKEN - - - - -
   useEffect(() => {
     (async () => {
       let rsp = await universalAPI('/api/auth/checkLoginToken', {})
-
       if (rsp.usermessage == "You are logged in!") {
+        setTimeout(() => {
+          setVidPath(dropPath)
+        }, 2000);
         setTimeout(() => {
           setApp(true)
           setLogin(true)
-        }, 2000);
+        }, 4000);
       } else if (rsp.usermessage == "Access denied: Authentication not valid") {
         rCookieMessage("accepted")
       }
     })()
   }, []);
 
-  // - - - - - auto toggle, login with authform - - - - -
+  // - - - - - auto toggle, login with AUTHFORM - - - - -
   useEffect(() => {
     if (loginMessage.message == "You are logged in!") {
       setTimeout(() => {
         rAuthPopup(false)
+        setVidPath(dropPath)
+      }, 2000);
+      setTimeout(() => {
         setApp(true)
         setLogin(true)
-      }, 2000);
+      }, 4000);
     }
   }, [loginMessage])
   
@@ -78,7 +90,7 @@ export default function WelcomeApp({ authPopup, rAuthPopup, loginMessage, rCooki
                 exit={{ opacity: 0, transition: { duration: 0.33 } }}
                 onAnimationComplete={() => setAppDone(true)}
               >
-                <Welcome authPopup={authPopup} rAuthPopup={rAuthPopup}/>
+                <Welcome authPopup={authPopup} rAuthPopup={rAuthPopup} vidPath={vidPath} key={vidPath}/>
               </motion.div>
             )}
           </AnimatePresence>

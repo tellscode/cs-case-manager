@@ -222,7 +222,7 @@ export default function Table() {
   };
 
   return (
-    <div>
+    <div className={styles.centereddiv}>
       { cleanData[selectedDate] ? cleanData[selectedDate].map(row => <div key={row.id}><Row rowData={row} showList={list} cellConfig={cellConfig} /></div>) : null }
     </div>
   )

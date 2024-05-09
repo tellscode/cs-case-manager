@@ -72,22 +72,30 @@ export default function FormRegister({rLoginMessage, switchObject}) {
 
   async function fullRegistration() {
 
+      let salt = null
+
       // Step 1: Generate salt
       const rsp = await universalAPI('/api/auth/generateSalt', {
           "username": tb_username.value,
           "email": tb_email.value
       })
 
-      if (rsp.message == "Salt generated!") {
-          var salt = rsp.salt;
+      console.log(rsp)
+      // use code 200 as success message
+      if (rsp.usermessage == "Salt generated!") {
+          salt = rsp.salt;
+          console.log("salt was used")
           rLoginMessage({message: "Salt generated, hashing your password locally..."});
       } else {
         rLoginMessage({message: rsp.message});
       }
 
+      //only execute register if salt was successfully generated
+
       // Step 2: Reigster user with salt and hashed password
       setTimeout(async function() {
           var hashedAndSalted = hashPassword(tb_password.value, salt)
+          console.log(tb_password.value + salt)
           console.log(hashedAndSalted)
           const rsp = await universalAPI('/api/auth/register', {
               "username": tb_username.value,

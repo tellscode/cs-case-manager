@@ -67,21 +67,25 @@ export default function FormLogin({rLoginMessage, switchObject}) {
 
   async function fullLogin() {
 
+    let salt = null
+
     // Step 1: Obtain salt for identifier from the server
     const rsp = await universalAPI('/api/auth/getSalt', {
       "identifier": tb_identifier.value
     })
 
-    if (rsp.message == "LOG SUCCESS | Code: 200 | Path: /getSalt") {
-      var salt = rsp.salt
+    if (rsp.usermessage == "Salt successfully obtained!") {
+      salt = rsp.salt
       rLoginMessage({message: rsp.usermessage});
     } else {
       rLoginMessage({message: rsp.usermessage});
     }
 
     // Step 2: Hash password with salt and send to server
-    setTimeout(async function(salt) {
+    setTimeout(async function() {
       var hashedAndSalted = hashPassword(tb_password.value, salt)
+      console.log(tb_password.value + salt)
+      console.log(hashedAndSalted)
       const rsp = await universalAPI('/api/auth/getLoginToken', {
         "identifier": tb_identifier.value,
         "hash": hashedAndSalted
