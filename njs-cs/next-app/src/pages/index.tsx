@@ -28,7 +28,7 @@ export default function Home() {
     <div className={styles.container}>
       <Head>
         <title>Tell's Project</title>
-        <link rel="icon" href="https://data.t3l.ls/media/t3.ico" />
+        <link rel="icon" href="/data/media/t3.ico" />
       </Head>
 
       <WelcomeApp

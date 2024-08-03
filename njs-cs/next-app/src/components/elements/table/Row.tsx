@@ -11,8 +11,8 @@ export default function Row({rowData, showList, cellConfig}) {
   const [expandPath, setExpandPath] = useState("expand");
 
   const srcPaths = {
-    expand: "https://data.t3l.ls/media/icons/expand.svg",
-    contract: "https://data.t3l.ls/media/icons/contract.svg"
+    expand: "/data/media/icons/expand.svg",
+    contract: "/data/media/icons/contract.svg"
   }
 
   // -- HANDLING STUFF

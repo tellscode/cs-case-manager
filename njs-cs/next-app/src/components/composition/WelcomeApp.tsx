@@ -10,8 +10,8 @@ export default function WelcomeApp({ authPopup, rAuthPopup, loginMessage, rCooki
 
   // const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-  const buildupPath = "https://data.t3l.ls/media/LogoMove2s.mp4"
-  const dropPath = "https://data.t3l.ls/media/t3llsdrop2s.mp4"
+  const buildupPath = "/data/media/LogoMove2s.mp4"
+  const dropPath = "/data/media/t3llsdrop2s.mp4"
 
   const [login, setLogin] = useState(false)       // if user is logged in
   const [app, setApp] = useState(false)           // if app (or welcome screen) is open

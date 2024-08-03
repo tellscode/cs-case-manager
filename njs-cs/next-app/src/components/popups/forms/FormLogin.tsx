@@ -26,7 +26,7 @@ export default function FormLogin({rLoginMessage, switchObject}) {
   useEffect(() => {
     preSelect.current.focus();
     const script1 = document.createElement('script') as HTMLScriptElement;
-    script1.src = 'https://data.t3l.ls/node_modules/js-sha256/build/sha256.min.js';
+    script1.src = '/data/node_modules/js-sha256/build/sha256.min.js';
     script1.async = true;
     document.head.appendChild(script1);
     tokenLogin()
