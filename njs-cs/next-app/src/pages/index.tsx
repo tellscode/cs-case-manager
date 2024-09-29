@@ -41,7 +41,7 @@ export default function Home() {
         authPopup={authPopup} rAuthPopup={setAuthPopup}
         loginMessage={loginMessage} rLoginMessage={setLoginMessage}
         cookieMessage={cookieMessage} rCookieMessage={setCookieMessage}
-      />  
+      />
     </div>
   )
 }
