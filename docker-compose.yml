@@ -20,7 +20,7 @@ networks:
 services:
 
   db-cs:
-    image: postgres:latest
+    image: postgres:15
     restart: unless-stopped
     ports:
       - 5433:5432
